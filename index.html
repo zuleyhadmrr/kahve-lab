@@ -1,0 +1,1724 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kahve Laboratuvarı | Demleme rehberi, simülatör ve sözlük</title>
+<meta name="description" content="Evde kahve demlemeyi adım adım öğren: yöntem önerisi, kronometreli demleme rehberi, sütlü içecekler, kahve paketi okuma, ekstraksiyon simülatörü ve A–Z sözlük.">
+<meta name="theme-color" content="#B3243B">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="canonical" href="https://kahve-lab.netlify.app/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="tr_TR">
+<meta property="og:site_name" content="Kahve Laboratuvarı">
+<meta property="og:title" content="Kahve Laboratuvarı | Demleme rehberi, simülatör ve sözlük">
+<meta property="og:description" content="Evde kahve demlemeyi adım adım öğren: yöntem önerisi, kronometreli demleme rehberi, sütlü içecekler, kahve paketi okuma, ekstraksiyon simülatörü ve A–Z sözlük.">
+<meta property="og:url" content="https://kahve-lab.netlify.app/">
+<meta property="og:image" content="https://kahve-lab.netlify.app/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Kahve bir ekstraksiyon problemidir. Kahve Laboratuvarı">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Kahve Laboratuvarı | Demleme rehberi, simülatör ve sözlük">
+<meta name="twitter:description" content="Evde kahve demlemeyi adım adım öğren: yöntem önerisi, kronometreli demleme rehberi, sütlü içecekler, kahve paketi okuma, ekstraksiyon simülatörü ve A–Z sözlük.">
+<meta name="twitter:image" content="https://kahve-lab.netlify.app/og.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,300..800&family=Hanken+Grotesk:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Fikir: laboratuvar defteri. Milimetrik kağıt zemin, tek sütunlu bölümler, sağdan açılan iç içe çekmece. Kiraz kırmızısı tek vurgu. */
+  --bg:#ECEFEC; --surface:#F7F8F6; --ink:#211815; --muted:#5F5751; --line:#CBD0CB;
+  --accent:#B3243B; --on-accent:#FFFFFF; --crema:#A8672B; --good:#2C7A58; --good-tint:rgba(44,122,88,.16);
+  --grid:rgba(33,24,21,.055); --shadow:0 18px 50px rgba(33,24,21,.18);
+  --display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
+  --body:"Hanken Grotesk","Segoe UI",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#14100E; --surface:#1D1816; --ink:#EFE8E2; --muted:#A99E96; --line:#3A312D;
+    --accent:#EC586F; --on-accent:#1A0D10; --crema:#DB9B5A; --good:#5CC393; --good-tint:rgba(92,195,147,.16);
+    --grid:rgba(239,232,226,.045); --shadow:0 18px 50px rgba(0,0,0,.55); color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#14100E; --surface:#1D1816; --ink:#EFE8E2; --muted:#A99E96; --line:#3A312D;
+  --accent:#EC586F; --on-accent:#1A0D10; --crema:#DB9B5A; --good:#5CC393; --good-tint:rgba(92,195,147,.16);
+  --grid:rgba(239,232,226,.045); --shadow:0 18px 50px rgba(0,0,0,.55); color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:76px;-webkit-text-size-adjust:100%}
+body{margin:0;background-color:var(--bg);color:var(--ink);font:400 1.0625rem/1.65 var(--body);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:32px 32px}
+body.lock{overflow:hidden}
+.wrap{width:min(1160px,100% - 2*clamp(16px,4vw,40px));margin-inline:auto}
+.mono{font-family:var(--mono)}
+h1,h2,h3,h4{font-family:var(--display);margin:0;text-wrap:balance}
+p{margin:0 0 1em}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.skip{position:absolute;left:-999px;top:8px;background:var(--ink);color:var(--bg);padding:8px 14px;z-index:100}
+.skip:focus{left:8px}
+
+/* header */
+.top{position:sticky;top:0;z-index:40;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top .hbar{display:flex;align-items:center;gap:20px;height:60px}
+.brand{display:flex;align-items:baseline;gap:6px;text-decoration:none;color:var(--ink);font-family:var(--display);font-size:1.35rem;font-weight:700;font-stretch:80%;letter-spacing:-.01em}
+.brand span{font-size:.8rem;color:var(--muted);font-weight:400}
+.brand b{color:var(--accent)}
+nav{display:flex;gap:4px;margin-left:auto;overflow-x:auto;scrollbar-width:none;min-width:0}
+nav::-webkit-scrollbar{display:none}
+nav a{white-space:nowrap;text-decoration:none;color:var(--muted);font-size:.92rem;font-weight:500;padding:8px 10px;border-radius:4px}
+nav a:hover{color:var(--ink);background:var(--grid)}
+.theme{flex:none;border:1px solid var(--line);background:var(--surface);border-radius:4px;padding:6px 10px;font:500 .78rem var(--mono)}
+
+/* hero */
+.hero{padding:clamp(40px,7vw,88px) 0 clamp(32px,5vw,56px)}
+.eyebrow{font:500 .8rem var(--mono);color:var(--muted);margin-bottom:18px;letter-spacing:.02em}
+h1{font-size:clamp(2.7rem,8.4vw,6.6rem);line-height:.94;font-weight:700;font-stretch:76%;letter-spacing:-.025em;max-width:13ch}
+h1 em{font-style:normal;color:var(--accent)}
+.lede{font-size:clamp(1.1rem,2vw,1.3rem);max-width:56ch;color:var(--muted);margin-top:26px}
+.consts{display:grid;grid-template-columns:repeat(4,1fr);margin-top:40px;border-top:1px solid var(--ink);border-bottom:1px solid var(--line)}
+.consts div{padding:14px 16px 14px 0}
+.consts div+div{padding-left:16px;border-left:1px solid var(--line)}
+.consts b{display:block;font:500 clamp(1.2rem,2.6vw,1.75rem)/1.2 var(--mono);font-variant-numeric:tabular-nums}
+.consts span{font-size:.85rem;color:var(--muted)}
+.rise>*{animation:rise .7s cubic-bezier(.2,.8,.2,1) both}
+.rise>*:nth-child(2){animation-delay:.08s}.rise>*:nth-child(3){animation-delay:.16s}.rise>*:nth-child(4){animation-delay:.24s}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+
+/* sections */
+.sec{padding:clamp(52px,8vw,100px) 0;border-top:1px solid var(--line)}
+.sec-head{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;align-items:baseline;margin-bottom:36px;max-width:820px}
+.num{font:500 .9rem var(--mono);color:var(--accent);grid-row:span 3}
+.sec-head h2{font-size:clamp(1.9rem,4.4vw,3.2rem);line-height:1.04;font-weight:700;font-stretch:82%;letter-spacing:-.015em}
+.sec-head p{grid-column:2;color:var(--muted);margin:6px 0 0;max-width:62ch}
+
+.card,.panel{background:var(--surface);border:1px solid var(--line);border-radius:6px}
+.panel{padding:clamp(16px,2.4vw,26px)}
+.panel h3{font-size:1.05rem;font-weight:600;margin-bottom:14px}
+.btn,.chip{border:1px solid var(--line);background:var(--surface);border-radius:4px;padding:8px 14px;font-weight:500;font-size:.92rem}
+.btn:hover,.chip:hover{border-color:var(--ink)}
+.btn.primary{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.chip[aria-pressed="true"],.tab[aria-selected="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.link{background:none;border:0;padding:0;color:var(--accent);text-decoration:underline;text-underline-offset:3px;font-weight:500}
+
+/* lab */
+.lab{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+.col{display:grid;gap:20px;min-width:0}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
+.ctl{display:grid;grid-template-columns:1fr auto;gap:2px 12px;margin-bottom:18px}
+.ctl label{font-weight:600}
+.ctl output{font:500 .95rem var(--mono);font-variant-numeric:tabular-nums;text-align:right}
+.ctl small{grid-column:1/-1;color:var(--muted);font-size:.85rem;line-height:1.4}
+.ctl input{grid-column:1/-1;margin:8px 0 2px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:24px;background:transparent}
+input[type=range]::-webkit-slider-runnable-track{height:4px;background:var(--line);border-radius:2px}
+input[type=range]::-moz-range-track{height:4px;background:var(--line);border-radius:2px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-9px;border-radius:50%;background:var(--accent);border:3px solid var(--surface);box-shadow:0 0 0 1px var(--ink)}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--accent);border:3px solid var(--surface);box-shadow:0 0 0 1px var(--ink)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+.stat{border:1px solid var(--line);border-radius:4px;padding:10px 14px}
+.stat span{font-size:.82rem;color:var(--muted)}
+.stat b{display:block;font:500 1.7rem/1.2 var(--mono);font-variant-numeric:tabular-nums}
+.verdict{border-left:4px solid var(--accent);padding:6px 0 6px 14px;margin-bottom:20px}
+.verdict.good{border-color:var(--good)}
+.verdict h3{font-size:1.35rem;margin-bottom:4px}
+.verdict p{margin:0 0 6px;color:var(--muted)}
+.verdict .fix{color:var(--ink);font-size:.95rem}
+.bar{display:grid;grid-template-columns:96px 1fr 34px;gap:12px;align-items:center;margin:9px 0;font-size:.95rem}
+.bar .track{height:10px;background:var(--grid);border:1px solid var(--line);border-radius:2px;overflow:hidden}
+.bar .track i{display:block;height:100%;background:var(--crema);transition:width .45s cubic-bezier(.2,.8,.2,1)}
+.bar b{font:500 .85rem var(--mono);text-align:right;font-variant-numeric:tabular-nums}
+svg text{font-family:var(--mono);paint-order:stroke;stroke:var(--surface);stroke-width:5px;stroke-linejoin:round}
+svg .gl{stroke:var(--line);stroke-width:1}
+svg .tk{fill:var(--muted);font-size:10px}
+svg .zone{fill:var(--good-tint);stroke:var(--good);stroke-width:1.5;stroke-dasharray:4 3}
+svg .zl{fill:var(--good);font-size:10px;font-weight:500}
+svg .rg{fill:var(--muted);font-size:10px}
+svg .ax{fill:var(--ink);font-size:10px}
+svg .curve{fill:none;stroke:var(--ink);stroke-width:2}
+svg .dot{transition:transform .4s cubic-bezier(.2,.8,.2,1)}
+svg .dot circle{fill:var(--accent);stroke:var(--surface);stroke-width:3}
+svg .guide{stroke:var(--accent);stroke-width:1;stroke-dasharray:3 3}
+.note{font-size:.88rem;color:var(--muted);margin:10px 0 0}
+
+/* concept cards */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px}
+.tile{text-align:left;padding:20px;display:flex;flex-direction:column;gap:10px;min-height:190px;transition:transform .2s,border-color .2s}
+.tile:hover{transform:translateY(-3px);border-color:var(--accent)}
+.tile .tag{font:500 .78rem var(--mono);color:var(--crema)}
+.tile h3{font-size:1.5rem;font-weight:650;font-stretch:85%}
+.tile p{color:var(--muted);margin:0;font-size:.98rem}
+.tile .go{margin-top:auto;font:500 .85rem var(--mono);color:var(--accent)}
+
+/* tabs */
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}
+.tab{border:1px solid var(--line);background:var(--surface);border-radius:4px;padding:9px 16px;font-weight:600}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:6px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:.97rem}
+th,td{text-align:left;padding:12px 16px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+th{font:500 .85rem var(--mono);color:var(--muted)}
+td:first-child{font-weight:600}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.pad{padding:22px}
+.pad h3{font-size:1.4rem;margin-bottom:6px}
+.pad .tag{font:500 .8rem var(--mono);color:var(--crema);display:block;margin-bottom:10px}
+.pad p{color:var(--muted)}
+.roast{display:grid;grid-template-columns:200px 1fr;gap:28px;align-items:center}
+.beanbox{display:grid;place-items:center;background:var(--grid);border-radius:6px;aspect-ratio:1;max-width:200px;width:100%}
+.stage{font:500 .85rem var(--mono);color:var(--muted);margin:2px 0 14px}
+
+/* methods */
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px;align-items:center}
+.filters .lbl{font:500 .8rem var(--mono);color:var(--muted);margin-right:4px}
+.method{padding:20px;text-align:left;display:flex;flex-direction:column;gap:12px;transition:transform .2s,border-color .2s,opacity .2s}
+.method:hover{transform:translateY(-3px);border-color:var(--accent)}
+.method h3{font-size:1.4rem;font-weight:650;font-stretch:85%}
+.method .tag{font:500 .78rem var(--mono);color:var(--crema)}
+.meter{display:flex;justify-content:space-between;align-items:center;font-size:.9rem;color:var(--muted)}
+.dots{display:flex;gap:4px}
+.dots i{width:12px;height:12px;border-radius:50%;border:1.5px solid var(--ink);opacity:.35}
+.dots i.on{background:var(--ink);opacity:1}
+.kv{font:500 .8rem var(--mono);color:var(--ink);margin-top:auto;padding-top:10px;border-top:1px dashed var(--line)}
+.ruler{margin-top:36px;overflow-x:clip}
+.ruler h3{font-size:1.2rem;margin-bottom:4px}
+.ruler>p{color:var(--muted);max-width:64ch}
+.lane{display:grid;grid-template-columns:140px 1fr;gap:12px;align-items:center;width:100%;background:none;border:0;padding:5px 0;text-align:left}
+.lane .nm{display:flex;flex-direction:column;font-weight:600;font-size:.95rem;line-height:1.2}.lane .nm small{font-weight:400;font-size:.72rem;color:var(--muted)}
+.lane .tr{position:relative;height:22px;border-bottom:1px solid var(--line)}
+.lane .rg{position:absolute;top:3px;height:14px;background:var(--crema);border-radius:2px;transition:background .2s}
+.lane:hover .rg{background:var(--accent)}
+.lane .rg em{position:absolute;right:calc(100% + 6px);top:-2px;font:500 .72rem var(--mono);font-style:normal;color:var(--muted);white-space:nowrap}
+.scale{display:grid;grid-template-columns:140px 1fr;gap:12px;font:500 .72rem var(--mono);color:var(--muted)}
+.scale div{position:relative;height:16px}
+.scale span{position:absolute;transform:translateX(-50%)}
+
+/* blend */
+.blend{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;align-items:start}
+.bean-row{display:grid;grid-template-columns:1fr auto;gap:0 12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.bean-row:last-of-type{border-bottom:0}
+.bean-row label{font-weight:600}
+.bean-row output{font:500 .9rem var(--mono);text-align:right}
+.bean-row small{color:var(--muted);grid-column:1/-1;font-size:.84rem}
+.bean-row input{grid-column:1/-1}
+.stack{display:flex;height:34px;border-radius:4px;overflow:hidden;border:1px solid var(--line);margin-bottom:12px}
+.stack div{transition:flex-grow .4s;min-width:0}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font:500 .8rem var(--mono);margin-bottom:18px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px}
+.cups{font-size:1.02rem}
+.cups b{font-weight:600}
+
+/* trouble */
+.trouble{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:20px;align-items:start}
+.syms{display:grid;gap:8px}
+.sym{text-align:left;padding:14px 16px;border:1px solid var(--line);border-radius:6px;background:var(--surface)}
+.sym b{display:block;font-weight:600}
+.sym span{font-size:.88rem;color:var(--muted)}
+.sym[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 4px 0 0 var(--accent)}
+.diag h3{font-size:1.7rem;margin-bottom:6px}
+.diag h4{font:500 .8rem var(--mono);color:var(--muted);margin:22px 0 8px}
+.diag ol{margin:0;padding-left:1.3em}
+.diag li{margin-bottom:8px}
+.rule{margin-top:22px;padding:12px 16px;background:var(--grid);border-radius:4px;font-size:.95rem}
+
+footer{border-top:1px solid var(--ink);padding:40px 0 60px;color:var(--muted);font-size:.92rem}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px 40px;justify-content:space-between}
+
+/* drawer */
+.scrim{position:fixed;inset:0;background:rgba(15,10,8,.5);opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s;z-index:60}
+.scrim.open{opacity:1;visibility:visible}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(580px,100%);background:var(--bg);border-left:1px solid var(--ink);box-shadow:var(--shadow);z-index:70;display:flex;flex-direction:column;transform:translateX(100%);visibility:hidden;transition:transform .38s cubic-bezier(.2,.8,.2,1),visibility .38s}
+.drawer.open{transform:none;visibility:visible}
+.d-head{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line);background:var(--surface)}
+.icon{flex:none;width:36px;height:36px;border:1px solid var(--line);background:var(--bg);border-radius:4px;font-size:1rem}
+.icon:hover{border-color:var(--ink)}
+.trail{flex:1;min-width:0;font-size:.78rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.d-body{overflow-y:auto;padding:clamp(20px,4vw,34px);flex:1;overscroll-behavior:contain}
+.d-body .tag{font:500 .8rem var(--mono);color:var(--crema)}
+.d-body h2{font-size:clamp(2rem,6vw,2.8rem);font-weight:700;font-stretch:82%;line-height:1.02;margin:6px 0 14px}
+.d-body .lead{font-size:1.15rem;color:var(--muted)}
+.d-body h4{font:500 .82rem var(--mono);color:var(--accent);margin:26px 0 6px}
+.facts{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:20px 0}
+.facts div{border:1px solid var(--line);background:var(--surface);border-radius:4px;padding:10px 12px}
+.facts span{display:block;font-size:.78rem;color:var(--muted)}
+.facts b{font:500 .95rem var(--mono)}
+.d-body ol,.d-body ul{padding-left:1.25em;margin:0 0 1em}
+.d-body li{margin-bottom:6px}
+.rel{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.rel button{border:1px solid var(--ink);background:var(--surface);border-radius:999px;padding:6px 14px;font-size:.9rem;font-weight:500}
+.rel button:hover{background:var(--ink);color:var(--bg)}
+.rel button::after{content:" →"}
+
+
+/* v2: yol haritası, görseller, ölçü çevirici */
+.progress{position:absolute;left:0;bottom:-1px;height:3px;width:100%;background:var(--accent);transform-origin:left;transform:scaleX(0)}
+nav a.active{color:var(--ink);box-shadow:inset 0 -2px var(--accent)}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:clamp(20px,4vw,56px);align-items:center}
+.hero-art{width:100%;max-width:400px;height:auto;justify-self:center}
+.orbit{transform-box:fill-box;transform-origin:center;animation:spin 120s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.strip-t{font:500 .8rem var(--mono);color:var(--muted);margin:38px 0 8px}
+.consts{margin-top:0}
+.consts small{display:block;font-size:.8rem;color:var(--muted);line-height:1.35;margin-top:2px}
+.gates{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px;margin-bottom:28px}
+.gate{display:flex;flex-direction:column;gap:2px;padding:16px 18px;border:1px solid var(--ink);border-radius:6px;background:var(--surface);text-decoration:none;color:var(--ink);transition:transform .2s,background .2s,color .2s}
+.gate:hover{background:var(--accent);color:var(--on-accent);transform:translateY(-2px)}
+.gate b{font-family:var(--display);font-size:1.25rem;font-weight:650;font-stretch:85%;line-height:1.15}
+.gate span{font-size:.88rem;opacity:.8}
+.path{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px}
+.path a{display:flex;flex-direction:column;gap:8px;height:100%;padding:18px;background:var(--surface);border:1px solid var(--line);border-radius:6px;text-decoration:none;color:var(--ink);transition:border-color .2s,transform .2s}
+.path a:hover{border-color:var(--accent);transform:translateY(-3px)}
+.path .n{width:30px;height:30px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font:500 .85rem var(--mono)}
+.path b{font-family:var(--display);font-size:1.25rem;font-weight:650;font-stretch:85%;line-height:1.15}
+.path .d{color:var(--muted);font-size:.93rem;line-height:1.45}
+.path em{margin-top:auto;font-style:normal}
+.lvl{display:inline-block;font:500 .72rem var(--mono);padding:2px 9px;border:1px solid currentColor;border-radius:999px;white-space:nowrap}
+.lvl-b{color:var(--good)}.lvl-o{color:var(--crema)}.lvl-i{color:var(--accent)}
+.meta{grid-column:2;display:flex;flex-wrap:wrap;gap:10px;align-items:center;font:500 .78rem var(--mono);color:var(--muted)}
+.next{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:40px;padding:16px 20px;border:1px solid var(--ink);border-radius:6px;background:var(--surface);color:var(--ink);text-decoration:none;font-family:var(--display);font-size:1.2rem;font-weight:650;font-stretch:85%}
+.next:hover{background:var(--ink);color:var(--bg)}
+.next small{font:500 .78rem var(--mono);opacity:.7}
+.abbr{background:none;border:0;padding:0;font:inherit;color:var(--accent);border-bottom:1px dotted var(--accent);cursor:help;font-weight:600}
+.callout{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--crema);border-radius:4px;padding:14px 18px;margin-bottom:20px;max-width:860px}
+.callout p{margin:6px 0 0;color:var(--muted);font-size:.97rem}
+.mh{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.ic{stroke:var(--ink);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;fill:none;flex:none}
+.ic .f-g{fill:color-mix(in srgb,var(--ink) 7%,transparent)}
+.ic .f-c{fill:var(--crema);stroke:none}
+.ic .f-w{fill:var(--crema)}
+.illu{display:grid;place-items:center;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:18px;margin-bottom:20px}
+.conv{margin-bottom:24px}
+.conv-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:24px;align-items:start}
+.conv-out{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.t2{border:1px solid var(--line);border-radius:4px;padding:10px 14px;background:var(--bg)}
+.t2 span{font-size:.8rem;color:var(--muted)}
+.t2 b{display:block;font:500 1.4rem/1.25 var(--mono)}
+.t2 small{display:block;color:var(--muted);font-size:.8rem;line-height:1.35}
+@media (max-width:760px){.hero-grid{grid-template-columns:minmax(0,1fr)}.hero-art{max-width:260px}}
+
+/* v3: test, adım adım mod, süt */
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px;margin:18px 0}
+.opt{text-align:left;padding:14px 16px;border:1px solid var(--line);background:var(--surface);border-radius:6px;display:flex;flex-direction:column;gap:2px;transition:border-color .2s,transform .2s}
+.opt:hover{border-color:var(--accent);transform:translateY(-2px)}
+.opt b{font-weight:600}.opt span{font-size:.85rem;color:var(--muted)}
+.q-n{font-size:.8rem;color:var(--muted);margin:0}
+.q-bar{height:4px;background:var(--line);border-radius:2px;margin:8px 0 20px}
+.q-bar i{display:block;height:100%;background:var(--accent);transition:width .3s}
+.quiz h3{font-size:clamp(1.5rem,3.4vw,2.1rem);font-weight:650;font-stretch:85%}
+.quiz h3:focus{outline:none}
+.res-head{display:flex;gap:18px;align-items:center;margin-bottom:6px}
+.res-head h3{font-size:clamp(1.9rem,4.4vw,2.8rem);font-weight:700;font-stretch:82%;line-height:1}
+.res-head .tag{font:500 .8rem var(--mono);color:var(--crema)}
+.res p{color:var(--muted)}
+.res .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.res .btn,.b-foot .btn{padding:12px 20px}
+.res .warn{background:var(--grid);border-radius:4px;padding:10px 14px;font-size:.93rem;color:var(--ink)}
+.milk{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:20px;align-items:start}
+.cupgrid{display:grid;grid-template-columns:190px 1fr;gap:24px;align-items:center;margin-top:8px}
+.cupgrid svg{width:100%;height:auto;max-width:190px}
+.cup-o{fill:none;stroke:var(--ink);stroke-width:3;stroke-linejoin:round}
+.cupgrid h3{font-size:1.6rem;margin-bottom:4px}
+.cupgrid p{color:var(--muted);font-size:.97rem}
+.parts{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:6px}
+.parts li{display:grid;grid-template-columns:14px 1fr auto;gap:10px;align-items:center;font-size:.95rem}
+.parts i{width:14px;height:14px;border-radius:3px;border:1px solid var(--ink)}
+.parts b{font:500 .82rem var(--mono)}
+.pad ul,.pad ol{margin:0 0 .6em;padding-left:1.2em;color:var(--muted)}
+.pad li{margin-bottom:5px}
+.brew{position:fixed;inset:0;z-index:90;background-color:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:32px 32px;display:none;flex-direction:column}
+.brew.open{display:flex}
+.b-top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px clamp(16px,4vw,32px);border-bottom:1px solid var(--line);background:var(--surface)}
+.b-top b{font-family:var(--display);font-size:1.2rem;font-weight:650;font-stretch:85%}
+.b-top span{font:500 .78rem var(--mono);color:var(--muted);margin-right:10px}
+.b-prog{display:flex;gap:4px;padding:10px clamp(16px,4vw,32px)}
+.b-prog i{flex:1;height:5px;border-radius:3px;background:var(--line)}
+.b-prog i.on{background:var(--ink)}.b-prog i.cur{background:var(--accent)}
+.b-main{flex:1;overflow-y:auto;width:min(720px,100%);margin-inline:auto;padding:clamp(18px,4vw,40px) clamp(16px,4vw,32px)}
+.b-k{font:500 .82rem var(--mono);color:var(--accent)}
+.b-main h2{font-size:clamp(2.1rem,7vw,3.6rem);font-weight:700;font-stretch:80%;line-height:1;margin:8px 0 16px}
+.b-d{font-size:clamp(1.12rem,2.4vw,1.35rem);line-height:1.55;max-width:34em}
+.b-h{font:500 .8rem var(--mono);color:var(--muted);margin:22px 0 4px}
+.b-target{display:inline-block;border:1px solid var(--ink);border-radius:6px;padding:10px 18px;background:var(--surface);margin:6px 0 4px}
+.b-target span,.b-target small{display:block;font-size:.8rem;color:var(--muted)}
+.b-target b{font:500 2.4rem/1.1 var(--mono)}
+.b-timer{font:500 clamp(4.5rem,22vw,9rem)/1 var(--mono);font-variant-numeric:tabular-nums;margin:18px 0 10px}
+.b-timer.done{color:var(--accent)}
+.b-tb{display:flex;gap:10px}
+.b-tb .btn{padding:14px 26px;font-size:1.05rem}
+.b-foot{display:flex;justify-content:space-between;gap:12px;padding:14px clamp(16px,4vw,32px);border-top:1px solid var(--line);background:var(--surface)}
+@media (max-width:960px){.milk{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:560px){.cupgrid{grid-template-columns:minmax(0,1fr)}.cupgrid svg{margin:0 auto}}
+
+/* v4: paket, arama, sözlük */
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+input[type=search]{font:inherit;color:var(--ink);padding:12px 14px;border:1px solid var(--ink);border-radius:6px;background:var(--surface);width:100%}
+.theme kbd{font:inherit;border:1px solid var(--line);border-radius:3px;padding:0 5px;margin-left:4px;color:var(--muted)}
+.hbar .theme+.theme{margin-left:-8px}
+.srch{position:fixed;inset:0;z-index:100;display:none;align-items:flex-start;justify-content:center;padding:clamp(16px,10vh,100px) 16px;background:rgba(15,10,8,.55)}
+.srch.open{display:flex}
+.srch-box{width:min(660px,100%);background:var(--surface);border:1px solid var(--ink);border-radius:8px;box-shadow:var(--shadow);overflow:hidden}
+.srch-in{display:flex;gap:10px;padding:12px;border-bottom:1px solid var(--line)}
+.srch-in input{font-size:1.1rem}
+.sres{list-style:none;margin:0;padding:6px;max-height:min(58vh,460px);overflow-y:auto}
+.sr-i{display:grid;grid-template-columns:78px 1fr;gap:12px;padding:10px 12px;border-radius:6px;cursor:pointer;align-items:start}
+.sr-i[aria-selected="true"]{background:var(--grid);box-shadow:inset 3px 0 var(--accent)}
+.sr-t{font:500 .72rem var(--mono);color:var(--crema);padding-top:4px}
+.sr-i b{display:block;font-weight:600}
+.sr-s{display:block;font-size:.88rem;color:var(--muted);line-height:1.4}
+.sr-empty{padding:18px 14px;color:var(--muted)}
+.srch-h{margin:0;padding:8px 14px;border-top:1px solid var(--line);font-size:.74rem;color:var(--muted)}
+.bag{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:28px;align-items:start;margin-bottom:20px}
+#bagSvg{width:100%;height:auto;display:block}
+.bag svg text{stroke:none}
+.bag-o{stroke:var(--ink);stroke-width:2.5;stroke-linejoin:round}
+.hot{cursor:pointer;outline:none}
+.hot .hr{fill:transparent;stroke:transparent;stroke-width:1.5}
+.hot:hover .hr,.hot.sel .hr{fill:var(--grid);stroke:var(--accent)}
+.hot:focus-visible .hr{stroke:var(--accent);stroke-width:2.5}
+.hot .bn{fill:var(--accent)}
+.hot .bnt{fill:var(--on-accent);font-size:10px;font-weight:500;text-anchor:middle}
+.bag-r h3{font-size:1.9rem;margin:4px 0 8px}
+.bag-r h4{font:500 .8rem var(--mono);color:var(--accent);margin:18px 0 4px}
+.bag-r code{font:500 .92rem var(--mono);background:var(--grid);padding:2px 8px;border-radius:4px}
+.warnbox{background:var(--grid);border-left:4px solid var(--crema);border-radius:4px;padding:10px 14px;margin-top:16px;font-size:.96rem}
+.bag-nav{display:flex;gap:10px;margin-top:18px}
+.chk{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
+.chk label{display:flex;gap:10px;align-items:flex-start;cursor:pointer;color:var(--ink)}
+.chk input{margin-top:5px;accent-color:var(--accent);width:18px;height:18px;flex:none}
+.gsearch{display:flex;gap:14px;align-items:center;margin-bottom:14px;max-width:620px}
+.gsearch .mono{font-size:.8rem;color:var(--muted);white-space:nowrap}
+.lets{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:26px}
+.lets .chip{padding:5px 11px;min-width:38px;text-align:center}
+.g-grp{margin-bottom:26px}
+.g-grp[hidden],.g-it[hidden]{display:none}
+.g-grp h3{font-size:2rem;color:var(--accent);border-bottom:1px solid var(--line);padding-bottom:4px;margin-bottom:6px}
+.g-grp dl{margin:0}
+.g-it{padding:12px 0;border-bottom:1px dashed var(--line);display:grid;grid-template-columns:minmax(150px,250px) minmax(0,1fr);gap:6px 24px}
+.g-it dt{font-weight:600}
+.g-it dt .mono{display:block;font-weight:400;font-size:.74rem;color:var(--muted)}
+.g-it dd{margin:0;color:var(--muted)}
+@media (max-width:760px){.bag{grid-template-columns:minmax(0,1fr)}#bagSvg{max-width:340px;margin:0 auto}.g-it{grid-template-columns:minmax(0,1fr)}.sr-i{grid-template-columns:62px 1fr}}
+@media (max-width:960px){
+  .lab,.blend,.trouble{grid-template-columns:minmax(0,1fr)}
+  .consts{grid-template-columns:1fr 1fr}
+  .consts div:nth-child(3){padding-left:0;border-left:0}
+  .consts div:nth-child(n+3){border-top:1px solid var(--line)}
+  .roast{grid-template-columns:1fr}
+}
+@media (max-width:560px){
+  .brand span{display:none}
+  .bar{grid-template-columns:84px 1fr 30px;gap:8px}
+  .lane{grid-template-columns:104px 1fr}.scale{grid-template-columns:104px 1fr}.conv-grid{grid-template-columns:minmax(0,1fr)}
+  .facts{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
+}
+</style>
+</head>
+<body id="top">
+<noscript><p style="font:16px/1.6 system-ui,sans-serif;max-width:640px;margin:48px auto;padding:0 16px">Kahve Laboratuvarı etkileşimli bir sitedir ve çalışması için JavaScript gerekir. Lütfen tarayıcında JavaScript'i açıp sayfayı yenile.</p></noscript>
+
+<a class="skip" href="#icerik">İçeriğe geç</a>
+<header class="top">
+  <div class="wrap hbar">
+    <a class="brand" href="#top"><span class="mono">demleme</span>Kahve<b>Lab</b></a>
+    <nav aria-label="Bölümler">
+      <a href="#yol">Harita</a><a href="#oner">Bana öner</a><a href="#cekirdekler">Çekirdek</a><a href="#demleme">Demleme</a><a href="#sut">Sütlü</a><a href="#kavramlar">Tat</a><a href="#sorun">Sorun</a><a href="#deney">Simülatör</a><a href="#harman">Harman</a><a href="#sozluk">Sözlük</a>
+    </nav>
+    <button class="theme" id="searchBtn" type="button" aria-label="Sitede ara">ara <kbd>/</kbd></button>
+    <button class="theme" id="theme" type="button" aria-label="Temayı değiştir">açık / koyu</button>
+  </div>
+  <div class="progress" id="progress" aria-hidden="true"></div>
+</header>
+
+<main id="icerik">
+<section class="hero wrap">
+  <div class="hero-grid rise">
+    <div>
+      <p class="eyebrow">demleme mühendisliği için saha notları</p>
+      <h1>Kahve bir <em>ekstraksiyon</em> problemidir.</h1>
+      <p class="lede">Evde demlediğin kahvenin tadı bazen ekşi, bazen acı, bazen sulu çıkar. Bunun bir nedeni var ve ayarlanabilir. Bu site, çekirdekten fincana kadar neyin neyi değiştirdiğini adım adım gösterir.</p>
+    </div>
+    <svg class="hero-art" viewBox="0 0 440 440" aria-hidden="true">
+      <circle cx="220" cy="220" r="190" fill="none" stroke="var(--line)" stroke-width="1.5"/>
+      <circle class="orbit" cx="220" cy="220" r="190" fill="none" stroke="var(--ink)" stroke-width="7" stroke-dasharray="1.5 14.8" opacity=".45"/>
+      <circle cx="220" cy="220" r="138" fill="none" stroke="var(--line)" stroke-dasharray="4 7"/>
+      <g transform="translate(220 220) rotate(-28)">
+        <ellipse rx="74" ry="110" fill="#4A2A1A" stroke="var(--ink)" stroke-width="3"/>
+        <ellipse cx="-26" cy="-34" rx="14" ry="42" fill="#fff" opacity=".12"/>
+        <path d="M0 -106 C-36 -40 36 40 0 106" fill="none" stroke="var(--accent)" stroke-width="8" stroke-linecap="round"/>
+      </g>
+      <g transform="translate(88 330) rotate(35)"><ellipse rx="20" ry="30" fill="#4A2A1A" stroke="var(--ink)" stroke-width="2.5"/><path d="M0 -28 C-10 -10 10 10 0 28" fill="none" stroke="var(--bg)" stroke-width="4" stroke-linecap="round"/></g>
+      <g transform="translate(350 122) rotate(-50)"><ellipse rx="18" ry="27" fill="#4A2A1A" stroke="var(--ink)" stroke-width="2.5"/><path d="M0 -25 C-9 -9 9 9 0 25" fill="none" stroke="var(--bg)" stroke-width="4" stroke-linecap="round"/></g>
+      <g font-family="IBM Plex Mono,monospace" font-size="13" fill="var(--ink)" text-anchor="middle">
+        <circle cx="220" cy="30" r="8" fill="var(--accent)"/><text x="220" y="14">öğütme</text>
+        <circle cx="410" cy="220" r="8" fill="var(--accent)"/><text x="402" y="246">sıcaklık</text>
+        <circle cx="220" cy="410" r="8" fill="var(--accent)"/><text x="220" y="436">süre</text>
+        <circle cx="30" cy="220" r="8" fill="var(--accent)"/><text x="36" y="246">oran</text>
+      </g>
+    </svg>
+  </div>
+  <p class="strip-t">Evde başlangıç tarifi: 1 kişilik filtre kahve</p>
+  <div class="consts" aria-label="Evde başlangıç tarifi">
+    <div><b>15 g</b><span>öğütülmüş kahve</span><small>yaklaşık 3 düz yemek kaşığı</small></div>
+    <div><b>250 ml</b><span>su</span><small>yaklaşık 1 su bardağı</small></div>
+    <div><b>≈ 93 °C</b><span>su sıcaklığı</span><small>kaynayan suyu 1 dakika beklet</small></div>
+    <div><b>2,5–3 dk</b><span>demleme süresi</span><small>telefon kronometresi yeter</small></div>
+  </div>
+</section>
+
+<section class="sec" id="yol">
+  <div class="wrap">
+    <header class="sec-head"><span class="num">yol</span><h2>Nereden başlamalı?</h2>
+      <p>Her şeyi bir seferde okumana gerek yok. Aşağıdan durumuna uyan kapıyı seç; ya da yedi durağı sırayla gez.</p></header>
+    <div class="gates">
+      <a class="gate" href="#oner"><b>Bana tarif öner</b><span>4 soru, sana özel tarif ve adım adım rehber</span></a>
+      <a class="gate" href="#cekirdekler"><b>Yeni başlıyorum</b><span>1. duraktan başla, sırayla ilerle</span></a>
+      <a class="gate" href="#sorun"><b>Kahvem kötü çıktı</b><span>5. durağa git: belirtiyi seç, çözümü gör</span></a>
+      <a class="gate" href="#deney"><b>Sayılarla görmek istiyorum</b><span>6. durak: simülatör</span></a>
+    </div>
+    <ol class="path">
+      <li><a href="#cekirdekler"><span class="n">1</span><b>Çekirdeği tanı</b><span class="d">Arabica, Robusta, kavurma, menşei: paketin üstünde yazanlar ne anlama geliyor?</span><em class="lvl lvl-b">başlangıç</em></a></li>
+      <li><a href="#demleme"><span class="n">2</span><b>Yöntemini seç</b><span class="d">Elindeki araca göre tarif, kaşıkla ölçü ve öğütme boyutu. Ölçü çevirici ve adım adım mod burada.</span><em class="lvl lvl-b">başlangıç</em></a></li>
+      <li><a href="#sut"><span class="n">3</span><b>Süt ekle</b><span class="d">Latte, cappuccino, flat white: farkları ve evde nasıl yapılacağı.</span><em class="lvl lvl-b">başlangıç</em></a></li>
+      <li><a href="#kavramlar"><span class="n">4</span><b>Fincanı oku</b><span class="d">Asidite, gövde, tatlılık: tattığın şeyin adını koy.</span><em class="lvl lvl-o">orta</em></a></li>
+      <li><a href="#sorun"><span class="n">5</span><b>Tadı düzelt</b><span class="d">Ekşi mi acı mı? Hangi ayarı önce değiştirmelisin?</span><em class="lvl lvl-o">orta</em></a></li>
+      <li><a href="#deney"><span class="n">6</span><b>Deney yap</b><span class="d">Öğütme, süre ve sıcaklığın tadı nasıl oynattığını simülatörde gör.</span><em class="lvl lvl-i">ileri</em></a></li>
+      <li><a href="#harman"><span class="n">7</span><b>Harman kur</b><span class="d">Çekirdekleri karıştır, profili ve en uygun yöntemi gör.</span><em class="lvl lvl-i">ileri</em></a></li>
+    </ol>
+    <p class="note"><span class="lvl lvl-b">başlangıç</span> ek malzeme gerekmez. <span class="lvl lvl-o">orta</span> kahveni tadarak ayarlarsın. <span class="lvl lvl-i">ileri</span> sayılar ve ölçüm.</p>
+  </div>
+</section>
+
+<section class="sec" id="oner">
+  <div class="wrap">
+    <header class="sec-head"><span class="num">öner</span><h2>Bana bir tarif öner</h2>
+      <p>Dört kısa soru. Sonunda sana uygun yöntemi, çekirdeği, ölçüyü ve adım adım demleme rehberini çıkarırım.</p></header>
+    <div class="panel quiz" id="quiz"></div>
+  </div>
+</section>
+
+<!-- 03 ÇEKİRDEKLER -->
+<section class="sec" id="cekirdekler">
+  <div class="wrap">
+    <header class="sec-head"><span class="num">01</span><h2>Çekirdeği tanı</h2>
+      <div class="meta"><span class="lvl lvl-b">başlangıç</span><span>durak 1 / 7</span></div>
+      <p>Aynı demleme, farklı çekirdekte farklı fincan verir. Tür, işleme yöntemi, kavurma derecesi ve menşei dört ayrı kaldıraç.</p></header>
+    <div class="tabs" role="tablist" aria-label="Çekirdek konuları" id="beanTabs">
+      <button class="tab" role="tab" id="tab-paket" aria-selected="true" data-tab="paket" type="button">Paketi oku</button>
+      <button class="tab" role="tab" id="tab-tur" aria-selected="false" data-tab="tur" type="button">Tür</button>
+      <button class="tab" role="tab" id="tab-isleme" aria-selected="false" data-tab="isleme" type="button">İşleme</button>
+      <button class="tab" role="tab" id="tab-kavurma" aria-selected="false" data-tab="kavurma" type="button">Kavurma</button>
+      <button class="tab" role="tab" id="tab-mense" aria-selected="false" data-tab="mense" type="button">Menşei</button>
+    </div>
+    <div id="beanPanel" role="tabpanel" aria-labelledby="tab-paket"></div>
+    <a class="next" href="#demleme"><span>Sıradaki durak: Demleme yöntemleri</span><small>durak 2 →</small></a>
+</div>
+</section>
+
+<!-- 04 DEMLEME -->
+<section class="sec" id="demleme">
+  <div class="wrap">
+    <header class="sec-head"><span class="num">02</span><h2>Demleme yöntemleri</h2>
+      <div class="meta"><span class="lvl lvl-b">başlangıç</span><span>durak 2 / 7</span></div>
+      <p>Her yöntem suyu kahveyle farklı buluşturur: basınçla, damlatarak ya da bekleterek. Bu fark gövdeyi, berraklığı ve gereken öğütmeyi belirler. Aşağıdaki değerler başlangıç noktasıdır.</p></header>
+    <div class="panel conv">
+      <h3>Evde nasıl ölçerim?</h3>
+      <div class="conv-grid">
+        <div>
+          <div class="ctl"><label for="cMl">Ne kadar demleyeceksin?</label><output id="oMl" for="cMl"></output>
+            <input id="cMl" type="range" min="100" max="1000" step="50" value="250"><small>Su miktarı. Mutfak tartın varsa gram olarak da ölçebilirsin: 1 ml su ≈ 1 g.</small></div>
+          <div class="presets" role="group" aria-label="Kahve gücü" id="convStr">
+            <button class="chip" type="button" data-cs="18" aria-pressed="false">Hafif</button>
+            <button class="chip" type="button" data-cs="16" aria-pressed="true">Orta</button>
+            <button class="chip" type="button" data-cs="14" aria-pressed="false">Güçlü</button>
+          </div>
+          <p class="note">Kaşık ölçüleri yaklaşıktır: kahvenin tane boyutu ve kaşığın şekli sonucu değiştirir. Tartı en tutarlı yöntemdir.</p>
+        </div>
+        <div class="conv-out" id="convOut" aria-live="polite"></div>
+      </div>
+    </div>
+    <div class="filters" role="group" aria-label="Yöntem filtreleri" id="filters">
+      <span class="lbl">filtre</span>
+      <button class="chip" type="button" data-f="all" aria-pressed="true">Hepsi</button>
+      <button class="chip" type="button" data-f="body" aria-pressed="false">Gövdeli</button>
+      <button class="chip" type="button" data-f="clear" aria-pressed="false">Berrak</button>
+      <button class="chip" type="button" data-f="easy" aria-pressed="false">Kolay</button>
+      <button class="chip" type="button" data-f="fast" aria-pressed="false">Hızlı</button>
+    </div>
+    <div class="grid" id="methods"></div>
+    <div class="ruler">
+      <h3>Öğütme cetveli</h3>
+      <p>Her yöntemin kullandığı öğütme boyutu. Mikron (µm) milimetrenin binde biridir; bir saç teli yaklaşık 70 µm. Evde &quot;tuz gibi&quot;, &quot;un gibi&quot; tarifi yeterlidir; sayılar yalnızca fikir verir.</p>
+      <div id="ruler"></div>
+    </div>
+    <a class="next" href="#sut"><span>Sıradaki durak: Sütlü içecekler</span><small>durak 3 →</small></a>
+</div>
+</section>
+
+<!-- SÜT -->
+<section class="sec" id="sut">
+  <div class="wrap">
+    <header class="sec-head"><span class="num">03</span><h2>Sütlü içecekler</h2>
+      <div class="meta"><span class="lvl lvl-b">başlangıç</span><span>durak 3 / 7</span></div>
+      <p>Latte ile cappuccino arasındaki fark çoğunlukla bir oran meselesidir: ne kadar kahve, ne kadar süt, ne kadar köpük. Bir içecek seç, bardağının hacmini ayarla, kaç ml'nin nereye gideceğini gör.</p></header>
+    <div class="milk">
+      <div class="panel">
+        <div class="presets" role="group" aria-label="İçecekler" id="drinkPills"></div>
+        <div class="ctl"><label for="sCup">Bardak hacmi</label><output id="oCup" for="sCup"></output>
+          <input id="sCup" type="range" min="40" max="420" step="10" value="260"></div>
+        <div class="cupgrid"><svg id="cupSvg" viewBox="0 0 160 200" role="img" aria-label="İçeceğin katmanları"></svg><div id="cupInfo"></div></div>
+        <p class="note">Espresso makinen yoksa moka pot kahvesi ya da yoğun demlenmiş AeroPress (yaklaşık 1 : 7) aynı rolü oynar.</p>
+      </div>
+      <div class="col" id="milkCards"></div>
+    </div>
+    <a class="next" href="#kavramlar"><span>Sıradaki durak: Fincanı oku</span><small>durak 4 →</small></a>
+  </div>
+</section>
+
+<!-- 02 KAVRAMLAR -->
+<section class="sec" id="kavramlar">
+  <div class="wrap">
+    <header class="sec-head"><span class="num">04</span><h2>Fincanı oku</h2>
+      <div class="meta"><span class="lvl lvl-o">orta</span><span>durak 4 / 7</span></div>
+      <p>Kahve etiketlerinde ve barista sohbetlerinde geçen altı temel kavram. Bir karta tıkla; panelin içinden başka kavramlara ve yöntemlere geçebilirsin.</p></header>
+    <div class="grid" id="concepts"></div>
+    <a class="next" href="#sorun"><span>Sıradaki durak: Sorun giderici</span><small>durak 5 →</small></a>
+</div>
+</section>
+
+<!-- 06 SORUN -->
+<section class="sec" id="sorun">
+  <div class="wrap">
+    <header class="sec-head"><span class="num">05</span><h2>Sorun giderici</h2>
+      <div class="meta"><span class="lvl lvl-o">orta</span><span>durak 5 / 7</span></div>
+      <p>Fincanda bir şey ters mi? Belirtiyi seç, olası nedeni ve denenecek adımları etki sırasıyla gör. Hata ayıklamadaki gibi: tek seferde tek değişken.</p></header>
+    <div class="trouble">
+      <div class="syms" id="syms" role="group" aria-label="Belirtiler"></div>
+      <div class="panel diag" id="diag" aria-live="polite"></div>
+    </div>
+    <a class="next" href="#deney"><span>Sıradaki durak: Ekstraksiyon simülatörü</span><small>durak 6 →</small></a>
+</div>
+</section>
+
+<!-- 01 DENEY -->
+<section class="sec" id="deney">
+  <div class="wrap">
+    <header class="sec-head"><span class="num">06</span><h2>Ekstraksiyon simülatörü</h2>
+      <div class="meta"><span class="lvl lvl-i">ileri</span><span>durak 6 / 7</span></div>
+      <p>Su, kahveden madde çözer. Ne kadar çözdüğün (çekim verimi) ve fincandaki yoğunluk (TDS) tadı belirler. Basitleştirilmiş bir kinetik model kullanıyor; gerçek demlemede değerler değişir, ama yön doğrudur.</p></header>
+    <div class="callout"><b>Önce iki kısaltma</b>
+      <p><button class="abbr" type="button" data-open="concept:ekstraksiyon">EY</button> = çekim verimi: kuru kahvenin yüzde kaçının suya geçtiği. <button class="abbr" type="button" data-open="concept:tds">TDS</button> = yoğunluk: fincandaki sıvının yüzde kaçının kahve maddesi olduğu. Bunları evde ölçmek zorunda değilsin; bu bölüm, kaydırıcıların tadı nasıl oynattığını görmen için. İstersen atlayıp <a href="#harman" style="color:var(--accent)">Harman</a>'a geçebilirsin.</p></div>
+    <div class="lab">
+      <div class="col">
+        <div class="panel">
+          <h3>Değişkenler</h3>
+          <div class="presets" role="group" aria-label="Hazır ayarlar">
+            <button class="chip" type="button" data-preset="v60">V60 gibi</button>
+            <button class="chip" type="button" data-preset="french">French press gibi</button>
+            <button class="chip" type="button" data-preset="under">Az çekilmiş</button>
+            <button class="chip" type="button" data-preset="over">Aşırı çekilmiş</button>
+          </div>
+          <div class="ctl"><label for="sGrind">Öğütme</label><output id="oGrind" for="sGrind"></output>
+            <input id="sGrind" type="range" min="1" max="10" step="1" value="6"><small id="hGrind"></small></div>
+          <div class="ctl"><label for="sTemp">Su sıcaklığı</label><output id="oTemp" for="sTemp"></output>
+            <input id="sTemp" type="range" min="80" max="100" step="1" value="93"><small>Kaynayan su 100 °C'dir; ocaktan alıp yaklaşık 1 dakika beklersen 93–95 °C olur. Sıcak su çözünmeyi hızlandırır.</small></div>
+          <div class="ctl"><label for="sTime">Temas süresi</label><output id="oTime" for="sTime"></output>
+            <input id="sTime" type="range" min="20" max="420" step="5" value="140"><small>Çekim doğrusal ilerlemez; başta hızlıdır, sonra yavaşlar. Sağdaki eğriye bak.</small></div>
+          <div class="ctl"><label for="sRatio">Oran (kahve : su)</label><output id="oRatio" for="sRatio"></output>
+            <input id="sRatio" type="range" min="12" max="20" step="1" value="17"><small id="hRatio"></small></div>
+        </div>
+        <div class="panel">
+          <div class="stats"><div class="stat"><span>Çekim verimi · <button class="abbr" type="button" data-open="concept:ekstraksiyon">EY</button></span><b id="vEY"></b></div><div class="stat"><span>Yoğunluk · <button class="abbr" type="button" data-open="concept:tds">TDS</button></span><b id="vTDS"></b></div></div>
+          <div class="verdict" id="verdict" aria-live="polite"></div>
+          <div id="simBars"></div>
+        </div>
+      </div>
+      <div class="col">
+        <div class="panel"><h3>Kontrol grafiği</h3>
+          <svg id="ctrl" viewBox="0 0 400 270" role="img" aria-label="Çekim verimi ve TDS kontrol grafiği; yeşil kutu altın bölge"></svg>
+          <p class="note">Yeşil kutu altın bölge. Nokta solundaysa kahve az çekilmiş, sağındaysa fazla çekilmiş. Altındaysa sulu, üstündeyse yoğun.</p></div>
+        <div class="panel"><h3>Çekim eğrisi</h3>
+          <svg id="curve" viewBox="0 0 400 200" role="img" aria-label="Süreye göre çekim verimi eğrisi"></svg>
+          <p class="note">Mevcut öğütme ve sıcaklıkta çekim zamanla nasıl artıyor. Eğri yataylaşınca fazladan bekleme, tatlılık yerine acılık getirir.</p></div>
+      </div>
+    </div>
+    <a class="next" href="#harman"><span>Sıradaki durak: Harman atölyesi</span><small>durak 7 →</small></a>
+</div>
+</section>
+
+<!-- 05 HARMAN -->
+<section class="sec" id="harman">
+  <div class="wrap">
+    <header class="sec-head"><span class="num">07</span><h2>Harman atölyesi</h2>
+      <div class="meta"><span class="lvl lvl-i">ileri</span><span>durak 7 / 7</span></div>
+      <p>Harman, tek menşeinin eksiğini başka bir çekirdekle kapatmaktır. Genelde bir taban (gövde, tatlılık) ve bir vurgu (asidite, aroma) seçilir. Paylarla oyna, profilin nasıl kaydığını gör.</p></header>
+    <div class="blend">
+      <div class="panel">
+        <h3>Paylar</h3>
+        <div class="presets" role="group" aria-label="Hazır harmanlar" id="blendPresets"></div>
+        <div id="blendCtl"></div>
+      </div>
+      <div class="panel">
+        <h3>Sonuç profil</h3>
+        <div class="stack" id="stack"></div>
+        <div class="legend" id="legend"></div>
+        <div id="blendBars"></div>
+        <div class="cups" id="blendOut"></div>
+      </div>
+    </div>
+    <a class="next" href="#yol"><span>Başa dön: yol haritası</span><small>bitti →</small></a>
+</div>
+</section>
+
+<section class="sec" id="sozluk">
+  <div class="wrap">
+    <header class="sec-head"><span class="num">A–Z</span><h2>Sözlük</h2>
+      <p>Sitede ve kahve dünyasında geçen terimler. Yazdıkça liste süzülür; sayfanın her yerinden arama için üstteki "ara" düğmesini ya da <b>/</b> tuşunu kullanabilirsin.</p></header>
+    <div class="gsearch"><label class="sr" for="gq">Sözlükte ara</label><input id="gq" type="search" placeholder="Terim ara: bloom, crema, burr, mikron..." autocomplete="off"><span class="mono" id="gcount"></span></div>
+    <div class="lets" id="gLetters" role="group" aria-label="Harfe git"></div>
+    <div id="gList"></div>
+    <p id="gEmpty" class="note" hidden>Eşleşen terim yok. Başka bir kelime dene.</p>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>Kahve Lab. Bir mühendisin demleme notları.</div>
+    <div>Değerler başlangıç noktasıdır. En iyi ölçüm cihazı hâlâ damağın.</div>
+  </div>
+</footer>
+
+<div class="brew" id="brew" role="dialog" aria-modal="true" aria-label="Adım adım demleme" aria-hidden="true">
+  <div class="b-top"><div><span id="bKick">adım adım</span><b id="bName"></b></div><button class="icon" id="bClose" type="button" aria-label="Kapat">✕</button></div>
+  <div class="b-prog" id="bProg" aria-hidden="true"></div>
+  <div class="b-main" id="bMain"></div>
+  <div class="b-foot"><button class="btn" id="bBack" type="button">← Geri</button><button class="btn primary" id="bNext" type="button">Sonraki →</button></div>
+</div>
+<div class="srch" id="srch" role="dialog" aria-modal="true" aria-label="Sitede ara" aria-hidden="true">
+  <div class="srch-box">
+    <div class="srch-in"><input id="sq" type="search" placeholder="Ara: bloom, ekşi, V60, Etiyopya, latte..." autocomplete="off" role="combobox" aria-expanded="true" aria-controls="sres" aria-label="Ara"><button class="icon" id="sClose" type="button" aria-label="Kapat">✕</button></div>
+    <ul class="sres" id="sres" role="listbox" aria-label="Sonuçlar"></ul>
+    <p class="srch-h mono">↑ ↓ gez · Enter aç · Esc kapat</p>
+  </div>
+</div>
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="Ayrıntı paneli" tabindex="-1">
+  <div class="d-head">
+    <button class="icon" id="dBack" type="button" aria-label="Geri">←</button>
+    <div class="trail mono" id="dTrail"></div>
+    <button class="icon" id="dClose" type="button" aria-label="Kapat">✕</button>
+  </div>
+  <div class="d-body" id="dBody"></div>
+</aside>
+
+<script>
+"use strict";
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const nf=(x,d=1)=>x.toLocaleString("tr-TR",{minimumFractionDigits:d,maximumFractionDigits:d});
+
+/* ---------- çizimler ---------- */
+const ICONS={
+  v60:`<path class="f-g" d="M28 34H92L72 74H48Z"/><path d="M40 34L54 74M60 34V74M80 34L66 74"/><path d="M46 74V84M74 74V84"/><path d="M40 84H80V102Q80 108 74 108H46Q40 108 40 102Z"/><path d="M80 90Q92 90 92 98Q92 106 80 104"/><path class="f-c" d="M42 93H78V101Q78 106 74 106H46Q42 106 42 101Z"/>`,
+  french:`<rect class="f-g" x="38" y="38" width="44" height="62" rx="4"/><path class="f-c" d="M40 62H80V96Q80 98 78 98H42Q40 98 40 96Z"/><path d="M34 38H86M60 17V38M41 68H79"/><circle cx="60" cy="13" r="5"/><path d="M82 50Q98 50 98 64Q98 78 82 78"/><path d="M34 100H86V107H34Z"/>`,
+  moka:`<path class="f-g" d="M36 102L32 72H88L84 102Z"/><path class="f-g" d="M40 72L44 38H76L80 72Z"/><path d="M44 38L48 28H72L76 38M44 38L37 34"/><circle cx="60" cy="23" r="3.5"/><path d="M80 46H95V74H83"/><path d="M32 72H88"/>`,
+  aeropress:`<path class="f-g" d="M44 34H76V80H44Z"/><path d="M50 14H70V46H50ZM46 14H74"/><path d="M38 80H82V86H38Z"/><path d="M42 92H78V104Q78 108 74 108H46Q42 108 42 104Z"/><path class="f-c" d="M44 98H76V104Q76 106 74 106H46Q44 106 44 104Z"/><path d="M60 86V92" stroke-dasharray="1 4"/>`,
+  chemex:`<path class="f-g" d="M34 24H86L64 62L90 102H30L56 62Z"/><path class="f-c" d="M40.5 86H79.5L87 98H33Z"/><path d="M40 24L60 48L80 24" stroke-dasharray="3 3"/><rect class="f-w" x="52" y="54" width="16" height="16" rx="2"/>`,
+  espresso:`<path class="f-g" d="M34 62H82V76Q82 98 58 98Q34 98 34 76Z"/><path class="f-c" d="M36 64H80V70H36Z"/><path d="M82 66Q98 66 98 76Q98 86 80 86M26 104H90M44 98L40 104M72 98L76 104"/><path d="M48 52Q42 44 48 36Q54 28 48 20M66 52Q60 44 66 36Q72 28 66 20"/>`,
+  turk:`<path class="f-g" d="M44 34H72L84 90H32Z"/><path class="f-c" d="M45.5 41H70.5L71.6 47H44.4Z"/><path d="M44 34L38 28M30 90H86M84 64L108 46" /><circle cx="110" cy="44" r="3"/><path d="M52 26Q49 20 53 14"/>`,
+  cold:`<rect class="f-g" x="36" y="36" width="48" height="68" rx="9"/><path class="f-c" d="M38 54H82V96Q82 102 76 102H44Q38 102 38 96Z"/><rect x="34" y="26" width="52" height="10" rx="2"/><rect x="44" y="52" width="16" height="16" rx="3" transform="rotate(-10 52 60)"/><rect x="62" y="68" width="14" height="14" rx="3" transform="rotate(12 69 75)"/>`
+};
+const icon=(id,size=64)=>`<svg class="ic" viewBox="0 0 120 120" width="${size}" height="${size}" aria-hidden="true">${ICONS[id]}</svg>`;
+const beanSVG=(fill,size=48)=>`<svg viewBox="0 0 60 60" width="${size}" height="${size}" aria-hidden="true" style="flex:none"><g transform="rotate(-25 30 30)"><ellipse cx="30" cy="30" rx="17" ry="25" fill="${fill}" stroke="var(--ink)" stroke-width="2"/><path d="M30 7C22 22 38 38 30 53" fill="none" stroke="var(--bg)" stroke-width="3" stroke-linecap="round"/></g></svg>`;
+
+/* ---------- tema ---------- */
+(function(){
+  const root=document.documentElement;
+  try{const saved=localStorage.getItem("kahvelab-tema");if(saved)root.dataset.theme=saved;}catch(e){}
+  $("#theme").addEventListener("click",()=>{
+    const dark=root.dataset.theme?root.dataset.theme==="dark":matchMedia("(prefers-color-scheme: dark)").matches;
+    root.dataset.theme=dark?"light":"dark";
+    try{localStorage.setItem("kahvelab-tema",root.dataset.theme);}catch(e){}
+  });
+})();
+
+/* ---------- 01 simülatör ---------- */
+const S={s:6,T:93,t:140,r:17};
+const PRESETS={v60:{s:6,T:93,t:150,r:17},french:{s:8,T:94,t:240,r:16},under:{s:7,T:90,t:90,r:17},over:{s:5,T:95,t:200,r:17}};
+function model({s,T,t,r}){
+  const g=(10-s)/9;
+  const k=0.0032*Math.exp(2.2*g)*(1+0.02*(T-90));
+  const ey=27*(1-Math.exp(-k*t));
+  const c=1000/r;
+  const tds=ey/100*c/(1000-2*c)*100;
+  return {ey,tds,k,c};
+}
+const microns=s=>Math.round(200*Math.pow(6,(s-1)/9)/10)*10;
+function grindDesc(s){return s<=2?"un gibi":s<=4?"toz şeker gibi":s===5?"ince tuz gibi":s<=7?"sofra tuzu gibi":s===8?"iri tuz gibi":"kaba deniz tuzu gibi";}
+function grindName(s){
+  if(s<=2)return "çok ince";if(s<=4)return "ince, espresso ve moka civarı";
+  if(s<=6)return "orta-ince, AeroPress ve V60";if(s<=8)return "orta-kalın, Chemex ve French press";return "kalın, soğuk demleme";
+}
+function verdictFor(ey,tds){
+  if(ey<16)return{c:"bad",h:"Çok az çekilmiş",p:"Keskin ekşilik, ince gövde, tuzlu bir bitiş. Su, tatlılığa ulaşamadan kahveyi bırakmış.",f:"Önce öğütmeyi bir iki adım incelt, sonra süreyi uzat."};
+  if(ey<18)return{c:"bad",h:"Az çekilmiş",p:"Parlak ama keskin. Asit baskın, tatlılık eksik.",f:"Öğütmeyi bir adım incelt veya süreyi biraz uzat."};
+  if(ey<=22){
+    if(tds<1.15)return{c:"warn",h:"Dengeli ama sulu",p:"Çekim doğru, fincan seyreltik. Tat var ama gövde yok.",f:"Oranı koyulaştır: daha çok kahve ya da daha az su."};
+    if(tds>1.35)return{c:"warn",h:"Dengeli ama yoğun",p:"Çekim iyi, fincan ağır. Metal filtreli yöntemlerde bu normaldir.",f:"Daha hafif istersen oranı gevşet."};
+    return{c:"good",h:"Altın bölge",p:"Asit, tatlılık ve gövde dengede. Bu noktayı tadarak kaydet, sonra tek değişkenle oyna.",f:"Daha parlak için biraz kalınlaştır, daha tatlı için biraz incelt."};
+  }
+  if(ey<=24)return{c:"bad",h:"Aşırı çekilmiş",p:"Acılık ve kuruluk başlıyor, tatlılık örtülüyor.",f:"Öğütmeyi kalınlaştır veya süreyi kısalt; suyu 92 °C civarına çek."};
+  return{c:"bad",h:"Çok aşırı çekilmiş",p:"Yakıcı acılık, kağıt gibi kuru bir bitiş.",f:"Öğütmeyi iki adım kalınlaştır, süreyi belirgin kısalt."};
+}
+const CH={x0:48,x1:384,y0:14,y1:228};
+const X=ey=>CH.x0+(ey-12)/16*(CH.x1-CH.x0);
+const Y=td=>CH.y1-(td-0.8)/1.2*(CH.y1-CH.y0);
+const CV={x0:48,x1:384,y0:12,y1:166};
+const TX=t=>CV.x0+t/420*(CV.x1-CV.x0);
+const EYY=e=>CV.y1-e/28*(CV.y1-CV.y0);
+function buildCharts(){
+  let g="";
+  for(let e=12;e<=28;e+=2)g+=`<line class="gl" x1="${X(e)}" x2="${X(e)}" y1="${CH.y0}" y2="${CH.y1}"/><text class="tk" x="${X(e)}" y="${CH.y1+15}" text-anchor="middle">${e}</text>`;
+  for(let i=0;i<=6;i++){const t=0.8+i*0.2;g+=`<line class="gl" x1="${CH.x0}" x2="${CH.x1}" y1="${Y(t)}" y2="${Y(t)}"/><text class="tk" x="${CH.x0-8}" y="${Y(t)+3.5}" text-anchor="end">${nf(t,1)}</text>`;}
+  g+=`<rect class="zone" x="${X(18)}" y="${Y(1.35)}" width="${X(22)-X(18)}" height="${Y(1.15)-Y(1.35)}"/><text class="zl" x="${(X(18)+X(22))/2}" y="${Y(1.35)-7}" text-anchor="middle">altın bölge</text>`;
+  g+=`<text class="rg" x="${X(15)}" y="${Y(1.85)}" text-anchor="middle">az çekilmiş</text><text class="rg" x="${X(25.2)}" y="${Y(1.85)}" text-anchor="middle">aşırı çekilmiş</text><text class="rg" x="${X(20)}" y="${Y(0.88)}" text-anchor="middle">sulu</text><text class="rg" x="${X(20)}" y="${Y(1.9)}" text-anchor="middle">yoğun</text>`;
+  g+=`<text class="ax" x="${(CH.x0+CH.x1)/2}" y="${CH.y1+32}" text-anchor="middle">çekim verimi (EY, %)</text><text class="ax" transform="translate(12 ${(CH.y0+CH.y1)/2}) rotate(-90)" text-anchor="middle">yoğunluk (TDS, %)</text>`;
+  g+=`<g id="dot" class="dot"><circle r="8"/></g>`;
+  $("#ctrl").innerHTML=g;
+  let c="";
+  for(let e=0;e<=25;e+=5)c+=`<line class="gl" x1="${CV.x0}" x2="${CV.x1}" y1="${EYY(e)}" y2="${EYY(e)}"/><text class="tk" x="${CV.x0-8}" y="${EYY(e)+3.5}" text-anchor="end">${e}</text>`;
+  for(let m=0;m<=7;m++)c+=`<text class="tk" x="${TX(m*60)}" y="${CV.y1+15}" text-anchor="middle">${m}</text>`;
+  c+=`<rect class="zone" x="${CV.x0}" y="${EYY(22)}" width="${CV.x1-CV.x0}" height="${EYY(18)-EYY(22)}"/><text class="zl" x="${CV.x1-6}" y="${EYY(22)+12}" text-anchor="end">%18–22</text>`;
+  c+=`<path class="curve" id="curvePath" d=""/><line class="guide" id="guide" x1="0" x2="0" y1="${CV.y0}" y2="${CV.y1}"/><g id="cdot" class="dot"><circle r="7"/></g>`;
+  c+=`<text class="ax" x="${(CV.x0+CV.x1)/2}" y="${CV.y1+32}" text-anchor="middle">süre, dakika</text><text class="ax" transform="translate(12 ${(CV.y0+CV.y1)/2}) rotate(-90)" text-anchor="middle">çekim verimi (EY, %)</text>`;
+  $("#curve").innerHTML=c;
+}
+function bars(el,rows){
+  el.innerHTML=rows.map(([l,p,t])=>`<div class="bar"><span>${l}</span><div class="track"><i style="width:${clamp(p,0,100)}%"></i></div><b>${t}</b></div>`).join("");
+}
+function updateSim(){
+  const m=model(S),{ey,tds}=m;
+  $("#oGrind").textContent=`${S.s} / 10 · ${grindDesc(S.s)}`;
+  $("#hGrind").textContent=`1 en ince, 10 en kalın. Şu an yaklaşık ${microns(S.s)} mikron (saç teli ≈ 70): ${grindName(S.s)}. İnce öğütme yüzey alanını artırır, çekim hızlanır.`;
+  $("#oTemp").textContent=`${S.T} °C`;
+  $("#oTime").textContent=`${Math.floor(S.t/60)}:${String(S.t%60).padStart(2,"0")}`;
+  $("#oRatio").textContent=`1 : ${S.r}`;
+  $("#hRatio").textContent=`1 g kahveye ${S.r} g su. 250 ml demlemek için yaklaşık ${nf(250/S.r,0)} g kahve (≈ ${nf(Math.round(250/S.r/5*2)/2,1)} düz yemek kaşığı). Oran çekimi değil, fincanın gücünü değiştirir.`;
+  $("#vEY").textContent=`%${nf(ey)}`;$("#vTDS").textContent=`%${nf(tds,2)}`;
+  const v=verdictFor(ey,tds);
+  $("#verdict").className="verdict "+(v.c==="good"?"good":"");
+  $("#verdict").innerHTML=`<h3>${v.h}</h3><p>${v.p}</p><p class="fix">${v.f}</p>`;
+  const acid=clamp(100-(ey-12)*5.5,6,100),sweet=100*Math.exp(-Math.pow((ey-20)/3,2)),bitter=clamp((ey-19.5)*16,0,100),body=clamp((tds-0.7)/1.3*100,6,100);
+  bars($("#simBars"),[["Asidite",acid,Math.round(acid)],["Tatlılık",sweet,Math.round(sweet)],["Acılık",bitter,Math.round(bitter)],["Gövde",body,Math.round(body)]]);
+  const dx=X(clamp(ey,12,28)),dy=Y(clamp(tds,0.8,2));
+  $("#dot").style.transform=`translate(${dx}px,${dy}px)`;
+  let d="";for(let t=0;t<=420;t+=6){const e=27*(1-Math.exp(-m.k*t));d+=(t?"L":"M")+TX(t).toFixed(1)+" "+EYY(e).toFixed(1);}
+  $("#curvePath").setAttribute("d",d);
+  $("#guide").setAttribute("x1",TX(S.t));$("#guide").setAttribute("x2",TX(S.t));
+  $("#cdot").style.transform=`translate(${TX(S.t)}px,${EYY(ey)}px)`;
+}
+function bindSim(){
+  const map={sGrind:"s",sTemp:"T",sTime:"t",sRatio:"r"};
+  Object.entries(map).forEach(([id,k])=>{
+    const el=$("#"+id);el.value=S[k];
+    el.addEventListener("input",()=>{S[k]=+el.value;updateSim();});
+  });
+  $$("[data-preset]").forEach(b=>b.addEventListener("click",()=>applyPreset(b.dataset.preset)));
+}
+function applyPreset(name){
+  Object.assign(S,PRESETS[name]);
+  ["sGrind:s","sTemp:T","sTime:t","sRatio:r"].forEach(x=>{const[id,k]=x.split(":");$("#"+id).value=S[k];});
+  updateSim();
+}
+
+/* ---------- veri ---------- */
+const CONCEPTS={
+  ekstraksiyon:{tag:"EY = Extraction Yield · hedef %18–22",title:"Çekim verimi (EY)",
+    lead:"Suyun kahveden çözdüğü madde oranı. EY, İngilizce Extraction Yield'in kısaltması. Demlemedeki her ayar aslında bu sayıyı oynatır.",
+    secs:[["Nedir",`Kavrulmuş kahvenin yaklaşık dörtte biri suda çözünür. Çekim verimi (EY), çözünen maddenin kuru kahve ağırlığına oranıdır. Altın fincan aralığı %18–22 civarındadır.`],
+      ["Neden önemli",`Maddeler aynı hızda çözünmez. Basitleştirirsek önce hafif asitler ve meyvemsi bileşikler, sonra şekerler ve karamel, en son acı ve buruk bileşikler gelir. Az çekersen tatlılığa ulaşamadan durursun, fazla çekersen acıyı da fincana taşırsın.`],
+      ["Nasıl ayarlarım",`Dört kaldıraç var, etkisi büyükten küçüğe: öğütme boyutu, süre, sıcaklık, karıştırma. Oran çekimi çok az etkiler, asıl yoğunluğu (TDS) belirler. Simülatörde dene.`]],
+    rel:["concept:tds","concept:oran","concept:asidite","concept:acilik","method:v60"],sim:["under","over"]},
+  tds:{tag:"TDS = Total Dissolved Solids",title:"Yoğunluk (TDS)",
+    lead:"Fincandaki sıvının yüzde kaçı kahve maddesi. Kahvenin ne kadar koyu olduğunu söyler.",
+    secs:[["Nedir",`TDS, "çözünmüş toplam madde" demektir. Filtre kahvede yaklaşık %1,15–1,35'tir: yani fincanın %98'inden fazlası sudur. Espressoda %8–12'ye çıkar. Evde ölçmek için dijital bir ölçüm cihazı (refraktometre) gerekir; ölçmeden de tartıyla oranı sabit tutarak aynı sonuca ulaşabilirsin.`],
+      ["Neden önemli",`TDS fincanın gücünü, çekim verimi (EY) ise tadın dengesini anlatır. İkisini ayrı düşün: sulu ama dengeli bir kahve de yapabilirsin, koyu ama acı bir kahve de.`],
+      ["Nasıl ayarlarım",`TDS'i en çok oran belirler: daha çok kahve, daha yoğun fincan. Güç için oranı, denge için öğütmeyi ve süreyi kullan.`]],
+    rel:["concept:ekstraksiyon","concept:oran","concept:govde"],sim:[]},
+  oran:{tag:"1 g kahve : N g su",title:"Oran",
+    lead:"1 : 16 yazısı, 1 gram kahveye 16 gram su demektir.",
+    secs:[["Nedir",`Oran, ne kadar kahveye ne kadar su kullandığını söyler. 1 : 16 ise 15 g kahve için 240 g su demek. 1 ml su yaklaşık 1 g olduğundan mililitreyle de ölçebilirsin.`],
+      ["Neden önemli",`Oran çekimi çok değiştirmez; fincanın gücünü değiştirir. Sulu geldiyse 1 : 15'e, ağır geldiyse 1 : 17'ye git. Her seferinde aynı oranla başlamak, diğer ayarları karşılaştırmanı kolaylaştırır.`],
+      ["Evde nasıl ölçerim",`Tartın yoksa: 1 düz yemek kaşığı öğütülmüş kahve yaklaşık 5 g'dır; 1 su bardağı (250 ml) su için 3 düz yemek kaşığı kullan. Demleme bölümündeki ölçü çevirici bunu senin için hesaplar.`]],
+    rel:["concept:tds","method:v60","method:french"],sim:[]},
+  asidite:{tag:"pH ≈ 4,8–5,1",title:"Asidite",
+    lead:"Fincandaki parlaklık ve canlılık. Ekşilikle aynı şey değil.",
+    secs:[["Nedir",`İyi asidite dilde limon, elma ya da üzüm gibi bir canlılık bırakır. Kötü olan ekşilik ise az çekilmiş kahvenin keskin, tuzlu-sirke benzeri tadıdır. İkisi farklı şeydir; kahvenin pH değeri ölçüde hemen hemen hep aynıdır, fark bileşimdedir.`],
+      ["Neden olur",`Başlıca asitler: sitrik (narenciye), malik (elma), fosforik (sulu parlaklık), tartarik (üzüm). Asetik asit azsa tatlı, çoksa sirkeli gelir. Yüksek rakım, yıkanmış işleme ve açık kavurma asiditeyi artırır. Kavurma ilerledikçe klorojenik asitler parçalanır, asidite azalır.`],
+      ["Nasıl ayarlarım",`Asiditeyi azaltmak için daha koyu kavurma, daha ince öğütme ya da biraz daha uzun süre dene. Daha parlak fincan için tersini yap veya Kenya, Etiyopya gibi menşeler seç.`]],
+    rel:["concept:ekstraksiyon","bean:kenya","bean:etiyopya","method:chemex"],sim:["under"]},
+  govde:{tag:"TDS · yağlar · kolloidler",title:"Gövde",
+    lead:"Ağızdaki ağırlık: su gibi mi, süt gibi mi, krema gibi mi?",
+    secs:[["Nedir",`Gövde bir tat değil, dokunsal bir histir. Fincanın ağızda ne kadar dolgun, yağlı ya da kaygan durduğunu anlatır.`],
+      ["Neden olur",`Üç etken var: çözünen madde miktarı (TDS), kahve yağları ve çok ince parçacıklar. Kâğıt filtre yağları ve ince tozu tutar, metal filtre ile French press ve Türk kahvesi bırakır. Doğal işleme, Sumatra ve Brezilya çekirdekleri ile koyu kavurma da gövdeyi artırır.`],
+      ["Nasıl ayarlarım",`Daha gövdeli için oranı koyulaştır (1:14), metal filtre kullan, Sumatra ya da Brezilya ekle. Daha hafif ve berrak için kâğıt filtre ve 1:17 civarı dene.`]],
+    rel:["method:french","method:turk","bean:sumatra","method:v60"],sim:["french"]},
+  tatlilik:{tag:"zirve: EY ≈ %20",title:"Tatlılık",
+    lead:"Kahvede şeker yok. Tatlılık hissi nereden geliyor?",
+    secs:[["Nedir",`Fincandaki tatlılık; kavurmada oluşan karamelleşme ürünlerinden, dengelenmiş asiditeden ve düşük acılıktan gelir. Aynı kahvede tatlılık ancak doğru çekim penceresinde ortaya çıkar.`],
+      ["Neden olur",`Kavurma sırasında şekerler karamelleşir, amino asitlerle Maillard tepkimesine girer. Çekim %18–22 arasındayken tatlılık zirve yapar. Az çekimde asit, fazla çekimde acılık tatlılığı örter.`],
+      ["Nasıl ayarlarım",`Tatlılığı bulmak için önce çekimi altın bölgeye getir. Orta kavurma ve Brezilya, Kolombiya gibi menşeler doğal olarak daha tatlıdır.`]],
+    rel:["concept:ekstraksiyon","bean:brezilya","bean:kolombiya"],sim:["v60"]},
+  acilik:{tag:"geç çözünenler",title:"Acılık",
+    lead:"Her zaman kusur değil. Dozu ve dengesi belirler.",
+    secs:[["Nedir",`Az miktarda acılık kahveye derinlik ve bitiş verir; bitter çikolata gibi. Kuruluk ve yakıcı his ise aşırı çekimin işaretidir.`],
+      ["Neden olur",`Kafein acılığın yalnızca küçük bir kısmından sorumludur. Asıl acılık, klorojenik asit parçalanma ürünlerinden ve koyu kavurma bileşiklerinden gelir. Bunlar geç çözündüğü için aşırı çekimde öne çıkar. Robusta doğal olarak daha acıdır.`],
+      ["Nasıl ayarlarım",`Öğütmeyi kalınlaştır, süreyi kısalt, suyu 91–93 °C'ye çek. Kahve eskiyse ya da çok koyu kavrulmuşsa daha düşük sıcaklık işe yarar.`]],
+    rel:["concept:ekstraksiyon","bean:robusta","method:moka"],sim:["over"]},
+  aroma:{tag:"800+ uçucu bileşik",title:"Aroma",
+    lead:"Tadın büyük kısmı dilde değil, burunda algılanır.",
+    secs:[["Nedir",`Dil yalnızca temel tatları ayırt eder: tatlı, ekşi, tuzlu, acı, umami. Çiçek, meyve, fındık, baharat gibi nüansları burnun arkasından gelen koku (retronazal) verir. Kahvede 800'den fazla uçucu bileşik tanımlanmıştır.`],
+      ["Neden olur",`Uçucu bileşikler öğütünce ve demlenince hızla uçar. Kavurmadan sonra çekirdek karbondioksit salar; bu gaz çıkışı bittikten sonra, yaklaşık 1–4 hafta içinde aroma en iyi hâlindedir.`],
+      ["Nasıl ayarlarım",`Çekirdeği demlemeden hemen önce öğüt, kavurma tarihine bak, kapalı ve serin bir kapta sakla. Fincanı içmeden önce kokla.`]],
+    rel:["concept:govde","bean:etiyopya","method:aeropress"],sim:[]}
+};
+const PROCESS=[
+  {n:"Yıkanmış",tag:"temiz · parlak",t:"Meyve eti fermantasyonla ayrılır, çekirdek yıkanır ve kurutulur. Sonuç temiz, çay gibi, belirgin asiditeli bir fincandır.",ex:"Kenya, Kolombiya, yıkanmış Etiyopya"},
+  {n:"Doğal",tag:"tatlı · meyvemsi",t:"Kahve kirazı bütün hâlinde kurutulur; meyve şekerleri çekirdeğe geçer. Çilek, yaban mersini, hafif şarapsı notalar ve dolgun gövde verir.",ex:"Doğal Etiyopya, Brezilya"},
+  {n:"Bal (honey)",tag:"dengeli · yuvarlak",t:"Meyve etinin (mucilage) bir kısmı çekirdekte bırakılarak kurutulur. Yıkanmış ile doğal arasında, tatlı ve yuvarlak bir profil çıkar.",ex:"Kosta Rika, Panama"},
+  {n:"Islak soyma",tag:"toprak · baharat",t:"Endonezya'ya özgü yöntem: çekirdeğin kabuğu nemliyken soyulur. Düşük asiditeli, ağır gövdeli, toprak ve baharat notalı bir fincan verir.",ex:"Sumatra"}
+];
+const BEANS=[
+  {id:"etiyopya",n:"Etiyopya",notes:["bergamot","şeftali","yasemin"],a:4.5,b:2,s:3.5,alt:"1.800–2.200 m",pr:"yıkanmış veya doğal",role:"vurgu",hue:330,best:"V60, Chemex, AeroPress: filtrede çiçeksi yapısı açılır."},
+  {id:"kenya",n:"Kenya",notes:["frenk üzümü","greyfurt","domates"],a:5,b:3.5,s:3,alt:"1.600–2.100 m",pr:"yıkanmış",role:"vurgu",hue:12,best:"V60 ve Chemex. Espressoda keskin gelebilir."},
+  {id:"kolombiya",n:"Kolombiya",notes:["karamel","kırmızı elma","kakao"],a:3.5,b:3.5,s:4,alt:"1.200–2.000 m",pr:"yıkanmış",role:"taban",hue:32,best:"Hemen her yöntem. En güvenli çok amaçlı seçim."},
+  {id:"brezilya",n:"Brezilya",notes:["fındık","sütlü çikolata","karamel"],a:2,b:4,s:4,alt:"800–1.300 m",pr:"çoğunlukla doğal",role:"taban",hue:52,best:"Espresso, moka pot, French press ve sütlü içecekler."},
+  {id:"guatemala",n:"Guatemala",notes:["bitter çikolata","baharat","portakal kabuğu"],a:3.5,b:4,s:3.5,alt:"1.300–2.000 m",pr:"yıkanmış",role:"taban",hue:95,best:"Espresso, AeroPress ve French press."},
+  {id:"sumatra",n:"Sumatra",notes:["toprak","baharat","tütün"],a:1.5,b:5,s:2.5,alt:"1.100–1.500 m",pr:"ıslak soyma",role:"taban",hue:170,best:"French press, moka pot ve soğuk demleme."},
+  {id:"robusta",n:"Robusta",notes:["odunsu","bitter kakao","fıstık"],a:1,b:5,s:1.5,alt:"0–800 m",pr:"çoğunlukla doğal",role:"taban",hue:215,best:"Espresso harmanında %10–30 arası: crema ve kafein getirir."}
+];
+const METHODS=[
+  {id:"espresso",n:"Espresso",type:"basınç",ratio:"1 : 2 (18 g → 36 g)",g:[200,300],temp:"90–96 °C",time:"25–30 sn",sec:30,body:5,clear:2,ease:1,
+   taste:"Yoğun, tatlı, kalın gövdeli; yüzeyinde crema. TDS %8–12 civarı olduğu için fincan küçüktür.",
+   steps:["18 g kahveyi 200–300 µm'e öğüt: toz şekerle un arası.","Portafiltreye eşit dağıt, düz ve dengeli sıkıştır (tamp).","9 bar basınçla 25–30 saniyede 36 g espresso al.","Çok hızlı akıyorsa inceltmen, çok yavaşsa kalınlaştırman gerekir."],
+   tips:["Kanallanma (suyun tek yoldan kaçması) aynı fincanda hem ekşi hem acı verir.","Makine ve değirmen kalitesi, öğütme boyutundan çok sonucu belirler."],rel:["concept:govde","bean:brezilya","bean:robusta"]},
+  {id:"moka",n:"Moka pot",type:"buhar basıncı",ratio:"yaklaşık 1 : 10",g:[350,450],temp:"kaynama altı",time:"4–5 dk",sec:270,body:4,clear:2,ease:3,
+   taste:"Espressoya yakın yoğunlukta, hafif ağır ve dumanlı. Kolay yanık ve metalik tada kayar.",
+   steps:["Alt hazneye sıcak suyu, güvenlik valfinin hemen altına kadar doldur.","Kahveyi sıkıştırmadan filtreye doldur ve düzle.","Orta-kısık ateşte, kapağı açık izleyerek demle.","Ses kesilip köpürme başlayınca ocaktan al; altını soğuk bezle durdur."],
+   tips:["Sıcak suyla başlamak kahvenin kavrulmasını ve acılaşmasını azaltır.","Koyu kavurma Brezilya veya Guatemala iyi gider."],rel:["concept:acilik","bean:brezilya"]},
+  {id:"turk",n:"Türk kahvesi",type:"kaynatma",ratio:"yaklaşık 1 : 10",g:[50,100],temp:"kaynama altı",time:"3–4 dk",sec:210,body:4,clear:1,ease:3,
+   taste:"Filtresiz, yoğun ve kadifemsi. Telve fincanda kaldığı için çekim içerken de devam eder.",
+   steps:["Soğuk su ve un gibi öğütülmüş kahveyi cezveye koy (fincan başına yaklaşık 6–7 g).","Karıştır, kısık ateşte yavaşça ısıt.","Köpük yükselirken köpüğü fincanlara paylaştır.","Kaynatmadan alıp 2 dakika bekle, telve çöksün."],
+   tips:["Çok hızlı ısıtırsan köpük oluşmadan taşar.","En ince öğütme gerektiren yöntem: espresso değirmeni bile yetmeyebilir."],rel:["concept:govde","concept:aroma"]},
+  {id:"french",n:"French press",type:"daldırma",ratio:"1 : 15",g:[800,1000],temp:"93–96 °C",time:"4 dk",sec:240,body:5,clear:1,ease:5,
+   taste:"Yağlı, dolgun, yuvarlak. Metal süzgeç yağları ve ince tozu geçirir; berraklık düşüktür.",
+   steps:["30 g kahveyi kalın öğüt, 450 ml suyu 94 °C'de ekle.","4 dakika bekle.","Üstteki kabuğu kaşıkla kır, köpüğü ve yüzen tozu al.","Pistonu yavaşça indir ve hemen servis et; bekletirsen çekim sürer."],
+   tips:["Servisten sonra kahveyi presin içinde bırakma.","İnce toz çok kaçıyorsa öğütmeyi kalınlaştır."],rel:["concept:govde","bean:sumatra"]},
+  {id:"v60",n:"V60",type:"damlatma",ratio:"1 : 16",g:[500,700],temp:"92–96 °C",time:"2:30–3:00",sec:170,body:2,clear:5,ease:2,
+   taste:"Berrak, parlak, çay benzeri; asidite ve aroma öne çıkar. Hataları da gösterir.",
+   steps:["Filtreyi sıcak suyla yıka, 15 g kahveyi orta-ince öğüt.","30 g suyla 30–45 saniye bloom yap (gaz çıkışı).","Spiral hareketlerle toplam 240 g suya tamamla.","Toplam süre 2:30–3:00 olmalı; akış hızı öğütmeyle ayarlanır."],
+   tips:["Akış çok hızlıysa incelt, çok yavaşsa kalınlaştır.","Dökme hızı ve karıştırma da çekimi etkiler."],rel:["concept:asidite","bean:etiyopya","bean:kenya"]},
+  {id:"chemex",n:"Chemex",type:"damlatma",ratio:"1 : 15–16",g:[700,900],temp:"92–96 °C",time:"4–5 dk",sec:270,body:2,clear:5,ease:3,
+   taste:"Çok temiz, hafif ve cilalı. Kalın filtre yağları ve tozu neredeyse tamamen tutar.",
+   steps:["Kalın filtreyi bol suyla yıka ve alt suyunu at.","30 g kahveyi orta-kalın öğüt, 60 g suyla 45 saniye bloom yap.","480 g suya kadar üç dört dökmede tamamla.","Toplam süre 4–5 dakika."],
+   tips:["Kalın filtre yavaş akar: öğütmeyi V60'tan biraz kalın tut.","Tek menşei, yıkanmış çekirdeklerle parlar."],rel:["concept:asidite","bean:kolombiya"]},
+  {id:"aeropress",n:"AeroPress",type:"daldırma + basınç",ratio:"1 : 14–16",g:[450,650],temp:"80–95 °C",time:"1:30–2:30",sec:120,body:3,clear:4,ease:4,
+   taste:"Temiz ama dolgun; neredeyse her tarife esner. Sıcaklıkla oynamak etkisini en net gösterdiği yöntemdir.",
+   steps:["Filtreyi yıka, 15 g orta-ince kahveyi koy.","Yaklaşık 225 g sıcak suyu ekle, 10 saniye karıştır.","1:30–2:00 dakikada yavaşça bas.","Çok acıysa suyu 85 °C'ye çek, çok ekşiyse süreyi uzat."],
+   tips:["Ters (inverted) yöntemde süre daha kontrollüdür.","Taşınabilir olduğu için seyahat için ideal."],rel:["concept:aroma","concept:ekstraksiyon"]},
+  {id:"cold",n:"Soğuk demleme",type:"daldırma",ratio:"1 : 8 (konsantre)",g:[1000,1200],temp:"oda ya da buzdolabı",time:"12–18 saat",sec:50000,body:3,clear:3,ease:5,
+   taste:"Yumuşak, düşük asiditeli, çikolatamsı. Sıcak demlemedeki uçucu aromalar azalır, acılık da.",
+   steps:["100 g kahveyi çok kalın öğüt, 800 ml soğuk suyla karıştır.","Kapalı kapta buzdolabında 12–18 saat beklet.","Kâğıt filtreden süz.","1 : 1 su veya sütle seyrelt, buzla servis et."],
+   tips:["Konsantre buzdolabında yaklaşık bir hafta durur.","Açık kavurma da kullanabilirsin; meyve notaları bu yöntemde daha hafif çıkar."],rel:["concept:asidite","bean:sumatra"]}
+];
+const EXTRA={
+  espresso:{gd:"un ile toz şeker arası",home:"Tartı gerekir: 18 g kahve, fincana 36 g espresso. Evde makine ve değirmen şart."},
+  moka:{gd:"ince toz şeker gibi",home:"3 fincanlık pot için yaklaşık 15–17 g kahve (3 düz yemek kaşığı). Su, valfin altına kadar."},
+  turk:{gd:"un gibi, pudra kıvamında",home:"Fincan başına yaklaşık 1 tepeleme tatlı kaşığı (6–7 g) kahve ve 60–70 ml su."},
+  french:{gd:"iri deniz tuzu gibi",home:"250 ml su için yaklaşık 17 g kahve (3,5 düz yemek kaşığı)."},
+  v60:{gd:"sofra tuzu gibi",home:"250 ml su için yaklaşık 15 g kahve (3 düz yemek kaşığı)."},
+  chemex:{gd:"iri sofra tuzu gibi",home:"500 ml su için yaklaşık 32 g kahve (6 düz yemek kaşığı)."},
+  aeropress:{gd:"ince sofra tuzu gibi",home:"225 ml su için yaklaşık 15 g kahve (3 düz yemek kaşığı)."},
+  cold:{gd:"kaba, iri kırılmış biber gibi",home:"800 ml su için yaklaşık 100 g kahve. Tartı önerilir; konsantre olduğu için sonra seyreltilir."}
+};
+METHODS.forEach(m=>Object.assign(m,EXTRA[m.id]));
+const METHOD_BY=Object.fromEntries(METHODS.map(m=>[m.id,m]));
+const BEAN_BY=Object.fromEntries(BEANS.map(b=>[b.id,b]));
+
+/* ---------- çekmece ---------- */
+const drawer=$("#drawer"),scrim=$("#scrim"),dBody=$("#dBody"),dTrail=$("#dTrail");
+let stack=[],opener=null;
+const dots=v=>`<span class="dots" aria-label="${v} / 5">${[1,2,3,4,5].map(i=>`<i class="${i<=v?"on":""}"></i>`).join("")}</span>`;
+function labelOf(key){const[t,id]=key.split(":");return t==="term"?GLOSS_BY[id].t:t==="concept"?CONCEPTS[id].title:t==="method"?METHOD_BY[id].n:BEAN_BY[id].n;}
+function relBtns(keys){return keys.length?`<div class="rel">${keys.map(k=>`<button type="button" data-open="${k}">${labelOf(k)}</button>`).join("")}</div>`:"";}
+function simBtns(list){const n={under:"Az çekilmiş hâlini gör",over:"Aşırı çekilmiş hâlini gör",v60:"Dengeli ayarı gör",french:"French press ayarını gör"};
+  return list.length?`<div class="rel">${list.map(k=>`<button type="button" class="sim" data-sim="${k}">${n[k]}</button>`).join("")}</div>`:"";}
+function pageFor(key){
+  const[t,id]=key.split(":");
+  if(t==="term"){const g=GLOSS_BY[id];
+    return `<span class="tag">sözlük</span><h2>${g.t}</h2>${g.en?`<p class="mono" style="color:var(--muted);margin:-6px 0 14px">${g.en}</p>`:""}<p class="lead">${g.d}</p>${g.link?`<div class="rel"><button type="button" data-follow="${g.link}">${linkLabel(g)}</button></div>`:""}`;}
+  if(t==="concept"){const c=CONCEPTS[id];
+    return `<span class="tag">${c.tag}</span><h2>${c.title}</h2><p class="lead">${c.lead}</p>${c.secs.map(([h,p])=>`<h4>${h}</h4><p>${p}</p>`).join("")}${c.sim.length?`<h4>Simülatörde dene</h4>${simBtns(c.sim)}`:""}<h4>İlgili</h4>${relBtns(c.rel)}`;}
+  if(t==="method"){const m=METHOD_BY[id];
+    return `<div class="illu">${icon(m.id,120)}</div><span class="tag">${m.type}</span><h2>${m.n}</h2><p class="lead">${m.taste}</p>
+    <div class="facts"><div><span>Oran</span><b>${m.ratio}</b></div><div><span>Öğütme (${m.g[0]}–${m.g[1]} mikron)</span><b>${m.gd}</b></div><div><span>Sıcaklık</span><b>${m.temp}</b></div><div><span>Süre</span><b>${m.time}</b></div></div>
+    <p style="margin:18px 0 0"><button type="button" class="btn primary" data-brew="${m.id}">▶ Adım adım demle</button></p>
+    <h4>Evde ölçü</h4><p>${m.home}</p>
+    <h4>Adımlar</h4><ol>${m.steps.map(s=>`<li>${s}</li>`).join("")}</ol><h4>Notlar</h4><ul>${m.tips.map(s=>`<li>${s}</li>`).join("")}</ul><h4>İlgili</h4>${relBtns(m.rel)}`;}
+  const b=BEAN_BY[id];
+  const bp=[["Asidite",b.a],["Gövde",b.b],["Tatlılık",b.s]].map(([l,v])=>`<div class="bar"><span>${l}</span><div class="track"><i style="width:${v/5*100}%"></i></div><b>${nf(v)}</b></div>`).join("");
+  return `<div class="illu">${beanSVG(`hsl(${b.hue} 38% 34%)`,110)}</div><span class="tag">${b.role} çekirdeği</span><h2>${b.n}</h2><p class="lead">${b.notes.join(", ")}.</p>${bp}
+    <div class="facts"><div><span>Rakım</span><b>${b.alt}</b></div><div><span>Yaygın işleme</span><b>${b.pr}</b></div></div>
+    <h4>Hangi demlemeye?</h4><p>${b.best}</p><h4>İlgili</h4>${relBtns(["concept:asidite","concept:govde"])}`;
+}
+function renderDrawer(){
+  const key=stack[stack.length-1];
+  dBody.innerHTML=pageFor(key);dBody.scrollTop=0;
+  dTrail.textContent=stack.map(labelOf).join("  ›  ");
+  $("#dBack").style.visibility=stack.length>1?"visible":"hidden";
+}
+function openPage(key,from){
+  if(!drawer.classList.contains("open")){opener=from||document.activeElement;}
+  if(stack[stack.length-1]!==key)stack.push(key);
+  renderDrawer();
+  drawer.classList.add("open");scrim.classList.add("open");document.body.classList.add("lock");
+  drawer.setAttribute("aria-hidden","false");
+  setTimeout(()=>$("#dClose").focus({preventScroll:true}),60);
+}
+function closeDrawer(){
+  drawer.classList.remove("open");scrim.classList.remove("open");document.body.classList.remove("lock");
+  drawer.setAttribute("aria-hidden","true");stack=[];
+  if(opener&&opener.focus)opener.focus({preventScroll:true});
+}
+function backPage(){if(stack.length>1){stack.pop();renderDrawer();}else closeDrawer();}
+document.addEventListener("click",e=>{
+  const bw=e.target.closest("[data-brew]");
+  if(bw){if(drawer.classList.contains("open"))closeDrawer();openBrew(bw.dataset.brew,bw);return;}
+  const sim=e.target.closest("[data-sim]");
+  if(sim){closeDrawer();applyPreset(sim.dataset.sim);$("#deney").scrollIntoView();return;}
+  const o=e.target.closest("[data-open]");
+  if(o)openPage(o.dataset.open,o);
+});
+$("#dClose").addEventListener("click",closeDrawer);
+$("#dBack").addEventListener("click",backPage);
+scrim.addEventListener("click",closeDrawer);
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape"&&drawer.classList.contains("open"))backPage();
+  if(e.key==="Tab"&&drawer.classList.contains("open")){
+    const f=$$("button,[href]",drawer).filter(x=>x.offsetParent!==null);
+    if(!f.length)return;
+    const first=f[0],last=f[f.length-1];
+    if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}
+    else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}
+    else if(!drawer.contains(document.activeElement)){e.preventDefault();first.focus();}
+  }
+});
+
+/* ---------- 02 kavramlar ---------- */
+function buildConcepts(){
+  $("#concepts").innerHTML=Object.entries(CONCEPTS).map(([id,c])=>`<button class="card tile" type="button" data-open="concept:${id}"><span class="tag">${c.tag}</span><h3>${c.title}</h3><p>${c.lead}</p><span class="go">ayrıntı →</span></button>`).join("");
+}
+
+/* ---------- 03 çekirdekler ---------- */
+function lerp(a,b,t){return Math.round(a+(b-a)*t);}
+function beanColor(x){const t=x/100,a=[190,142,92],b=[38,20,13];return `rgb(${lerp(a[0],b[0],t)},${lerp(a[1],b[1],t)},${lerp(a[2],b[2],t)})`;}
+function roastData(x){
+  const stage=x<33?"Açık kavurma":x<66?"Orta kavurma":"Koyu kavurma";
+  const crack=x<33?"birinci çatlak civarında":x<66?"birinci çatlağın hemen ardında":"ikinci çatlağa yakın";
+  return{stage,crack,temp:Math.round(196+x*0.44),
+    rows:[["Asidite",100-x*0.9],["Menşe karakteri",100-x*0.85],["Tatlılık",20+80*Math.exp(-Math.pow((x-45)/35,2))*0.8],["Gövde",25+x*0.55],["Acılık",5+x*0.9],["Dumanlı notalar",x>60?(x-60)*2.5:0]]};
+}
+function renderBeans(tab){
+  const p=$("#beanPanel");p.setAttribute("aria-labelledby","tab-"+tab);
+  if(tab==="paket"){renderBag(p);}
+  else if(tab==="tur"){
+    p.innerHTML=`<div class="tbl"><table><thead><tr><th>Özellik</th><th>Arabica</th><th>Robusta</th></tr></thead><tbody>
+    <tr><td>Kafein (ağırlıkça)</td><td>yaklaşık %1,2</td><td>yaklaşık %2,2</td></tr>
+    <tr><td>Dünya üretimi</td><td>yaklaşık %60</td><td>yaklaşık %40</td></tr>
+    <tr><td>Rakım</td><td>600–2.000 m</td><td>0–800 m</td></tr>
+    <tr><td>Tat</td><td>tatlı, aromatik, geniş asidite yelpazesi</td><td>odunsu, acı, fıstıksı; bazen lastiğimsi</td></tr>
+    <tr><td>Şeker ve yağ</td><td>daha fazla</td><td>daha az</td></tr>
+    <tr><td>Crema</td><td>orta</td><td>bol ve kalıcı</td></tr>
+    <tr><td>Dayanıklılık</td><td>hastalıklara ve sıcağa hassas</td><td>dirençli</td></tr>
+    <tr><td>Tipik kullanım</td><td>filtre kahve, tek menşei, espresso</td><td>espresso harmanı, hazır kahve</td></tr></tbody></table></div>
+    <p class="note">Liberica ve Excelsa gibi türler çok az üretilir. Rakım arttıkça çekirdek yavaş olgunlaşır; yoğunluk ve karmaşıklık artar.</p>`;
+  }else if(tab==="isleme"){
+    p.innerHTML=`<div class="two">${PROCESS.map(x=>`<div class="card pad"><span class="tag">${x.tag}</span><h3>${x.n}</h3><p>${x.t}</p><p class="mono" style="font-size:.82rem;margin:0">örnek: ${x.ex}</p></div>`).join("")}</div>`;
+  }else if(tab==="kavurma"){
+    p.innerHTML=`<div class="card pad roast"><div class="beanbox"><svg viewBox="0 0 120 120" width="150" height="150" role="img" aria-label="Kavurma derecesine göre çekirdek rengi"><g transform="rotate(-25 60 60)"><ellipse id="beanE" cx="60" cy="60" rx="34" ry="50" fill="#BE8E5C"/><path d="M60 12 C48 38 72 82 60 108" fill="none" stroke="rgba(0,0,0,.45)" stroke-width="4" stroke-linecap="round"/></g></svg></div>
+    <div><h3 id="rStage"></h3><p class="stage" id="rInfo"></p>
+    <div class="ctl"><label for="sRoast">Kavurma derecesi</label><output id="oRoast" for="sRoast"></output><input id="sRoast" type="range" min="0" max="100" step="1" value="20"></div><div id="roastBars"></div>
+    <p class="note">Kafein ağırlıkça hemen hemen aynıdır; "koyu kavurmada kafein az" efsanesi, kaşıkla ölçüm yapıldığında koyu çekirdek daha hafif olduğu içindir.</p></div></div>`;
+    const upd=()=>{const x=+$("#sRoast").value,r=roastData(x);
+      $("#beanE").setAttribute("fill",beanColor(x));$("#rStage").textContent=r.stage;$("#rInfo").textContent=`yaklaşık ${r.temp} °C, ${r.crack}`;
+      $("#oRoast").textContent=`${x} / 100`;
+      bars($("#roastBars"),r.rows.map(([l,v])=>[l,v,Math.round(clamp(v,0,100))]));};
+    $("#sRoast").addEventListener("input",upd);upd();
+  }else{
+    p.innerHTML=`<div class="grid">${BEANS.map(b=>`<button class="card tile" type="button" data-open="bean:${b.id}"><div class="mh"><div><span class="tag">${b.alt}</span><h3>${b.n}</h3></div>${beanSVG(`hsl(${b.hue} 38% 34%)`,48)}</div><p>${b.notes.join(", ")}</p><div>${[["Asidite",b.a],["Gövde",b.b],["Tatlılık",b.s]].map(([l,v])=>`<div class="meter"><span>${l}</span>${dots(Math.round(v))}</div>`).join("")}</div><span class="go">ayrıntı →</span></button>`).join("")}</div>`;
+  }
+}
+function bindBeanTabs(){
+  $$("#beanTabs .tab").forEach(t=>t.addEventListener("click",()=>{
+    $$("#beanTabs .tab").forEach(x=>x.setAttribute("aria-selected",x===t));renderBeans(t.dataset.tab);
+  }));
+  $("#beanTabs").addEventListener("keydown",e=>{
+    if(e.key!=="ArrowRight"&&e.key!=="ArrowLeft")return;
+    const tabs=$$("#beanTabs .tab"),i=tabs.indexOf(document.activeElement);if(i<0)return;
+    const n=tabs[(i+(e.key==="ArrowRight"?1:-1)+tabs.length)%tabs.length];n.focus();n.click();
+  });
+  renderBeans("paket");
+}
+
+/* ---------- 04 demleme ---------- */
+let filter="all";
+const FILT={all:()=>true,body:m=>m.body>=4,clear:m=>m.clear>=4,easy:m=>m.ease>=4,fast:m=>m.sec<=180};
+function buildMethods(){
+  $("#methods").innerHTML=METHODS.filter(FILT[filter]).map(m=>`<button class="card method" type="button" data-open="method:${m.id}"><div class="mh"><div><span class="tag">${m.type}</span><h3>${m.n}</h3></div>${icon(m.id,64)}</div>
+  <div class="meter"><span>Gövde</span>${dots(m.body)}</div><div class="meter"><span>Berraklık</span>${dots(m.clear)}</div><div class="meter"><span>Kolaylık</span>${dots(m.ease)}</div>
+  <div class="kv">${m.ratio} · ${m.time}</div></button>`).join("")||`<p>Bu filtreye uyan yöntem yok.</p>`;
+}
+function buildRuler(){
+  const lo=Math.log(50),hi=Math.log(1300),P=v=>(Math.log(v)-lo)/(hi-lo)*100;
+  const ticks=[100,250,500,1000].map(v=>`<span style="left:${P(v)}%">${v} µm</span>`).join("");
+  $("#ruler").innerHTML=`<div class="scale"><span></span><div>${ticks}</div></div>`+
+  [...METHODS].sort((a,b)=>a.g[0]-b.g[0]).map(m=>`<button class="lane" type="button" data-open="method:${m.id}"><span class="nm">${m.n}<small>${m.gd}</small></span><span class="tr"><span class="rg" style="left:${P(m.g[0])}%;width:${Math.max(P(m.g[1])-P(m.g[0]),1.5)}%"><em${P(m.g[0])<20?' style="right:auto;left:calc(100% + 6px)"':""}>${m.g[0]}–${m.g[1]}</em></span></span></button>`).join("");
+}
+function bindFilters(){
+  $$("#filters .chip").forEach(c=>c.addEventListener("click",()=>{
+    filter=c.dataset.f;$$("#filters .chip").forEach(x=>x.setAttribute("aria-pressed",x===c));buildMethods();
+  }));
+}
+
+/* ---------- 05 harman ---------- */
+const BLEND_PRESETS={espresso:{label:"Klasik espresso",v:{brezilya:6,kolombiya:3,robusta:1}},filtre:{label:"Parlak filtre",v:{etiyopya:6,kenya:2,kolombiya:2}},sut:{label:"Süt dostu",v:{brezilya:5,guatemala:3,sumatra:2}},sifir:{label:"Sıfırla",v:{}}};
+const W={};BEANS.forEach(b=>W[b.id]=0);Object.assign(W,BLEND_PRESETS.espresso.v);
+function buildBlend(){
+  $("#blendPresets").innerHTML=Object.entries(BLEND_PRESETS).map(([k,p])=>`<button class="chip" type="button" data-bp="${k}">${p.label}</button>`).join("");
+  $("#blendCtl").innerHTML=BEANS.map(b=>`<div class="bean-row"><label for="w-${b.id}">${b.n}</label><output id="wo-${b.id}" for="w-${b.id}"></output><small>${b.notes.join(", ")}</small><input id="w-${b.id}" type="range" min="0" max="10" step="1" value="${W[b.id]}" data-w="${b.id}"></div>`).join("");
+  $$("[data-w]").forEach(i=>i.addEventListener("input",()=>{W[i.dataset.w]=+i.value;updateBlend();}));
+  $$("[data-bp]").forEach(b=>b.addEventListener("click",()=>{
+    BEANS.forEach(x=>W[x.id]=BLEND_PRESETS[b.dataset.bp].v[x.id]||0);
+    $$("[data-w]").forEach(i=>i.value=W[i.dataset.w]);updateBlend();
+  }));
+}
+function updateBlend(){
+  const tot=BEANS.reduce((s,b)=>s+W[b.id],0);
+  BEANS.forEach(b=>{$("#wo-"+b.id).textContent=tot?`%${Math.round(W[b.id]/tot*100)}`:"%0";});
+  const act=BEANS.filter(b=>W[b.id]>0);
+  $("#stack").innerHTML=act.map(b=>`<div title="${b.n}" style="flex-grow:${W[b.id]};background:hsl(${b.hue} 38% 48%)"></div>`).join("")||"";
+  $("#legend").innerHTML=act.map(b=>`<span><i style="background:hsl(${b.hue} 38% 48%)"></i>${b.n} %${Math.round(W[b.id]/tot*100)}</span>`).join("");
+  if(!tot){$("#blendBars").innerHTML="";$("#blendOut").innerHTML="<p>En az bir çekirdeğe pay ver.</p>";return;}
+  const avg=k=>BEANS.reduce((s,b)=>s+b[k]*W[b.id],0)/tot;
+  const a=avg("a"),bo=avg("b"),s=avg("s");
+  bars($("#blendBars"),[["Asidite",a/5*100,nf(a)],["Gövde",bo/5*100,nf(bo)],["Tatlılık",s/5*100,nf(s)]]);
+  const sorted=[...act].sort((x,y)=>W[y.id]-W[x.id]);
+  const notes=sorted.slice(0,2).flatMap(b=>b.notes.slice(0,2));
+  const base=BEANS.filter(b=>b.role==="taban").reduce((q,b)=>q+W[b.id],0)/tot*100;
+  const rob=W.robusta/tot;
+  let use=bo>=3.9&&a<=2.8?"espresso, moka pot ve sütlü içecekler":a>=3.8?"V60, Chemex, AeroPress gibi filtre yöntemleri":"hem filtre hem espresso, çok amaçlı";
+  let warn=rob>0.35?`<p><b>Uyarı:</b> Robusta payı yüksek; acılık ve lastiğimsi notalar öne çıkar. Espresso harmanlarında genelde %10–30 yeterlidir.</p>`:"";
+  $("#blendOut").innerHTML=`<p><b>Fincanda:</b> ${notes.join(", ")}.</p><p><b>En uygun:</b> ${use}.</p><p><b>Taban / vurgu:</b> %${Math.round(base)} / %${Math.round(100-base)}. ${base<50?"Vurgu ağır basıyor; fincan parlak ama ince kalabilir.":base>85?"Neredeyse tamamı taban; tatlı ve dolgun ama düz kalabilir.":"Dengeli bir dağılım."}</p>${warn}`;
+}
+
+/* ---------- 06 sorun giderici ---------- */
+const SYMS=[
+  {id:"eksi",l:"Ekşi, keskin, tuzlu",h:"Fincan dilde sivri bir ekşilik bırakıyor.",c:"Az çekim: su kahveden tatlılığa ulaşamadan ayrılmış.",st:["Öğütmeyi bir adım incelt. En büyük etki bunda.","Süreyi %10–15 uzat.","Suyu 2–3 °C ısıt (en az 92 °C).","Kahve çok açık kavrulmuşsa daha sıcak su ve daha fazla bloom dene."],sim:"under"},
+  {id:"aci",l:"Acı, kuru, buruk",h:"Bitiş ağızda kuruluk ve yanık tadı bırakıyor.",c:"Aşırı çekim: su acı, geç çözünen bileşikleri de almış.",st:["Öğütmeyi bir adım kalınlaştır.","Süreyi kısalt ya da dökmeyi hızlandır.","Suyu 91–93 °C'ye düşür; özellikle koyu kavurmada.","Kahve eskiyse yenisiyle dene."],sim:"over"},
+  {id:"sulu",l:"Sulu, boş, zayıf",h:"Tat var ama fincan yassı ve gövdesiz.",c:"Düşük TDS: çekim iyi olabilir, ama kahve miktarı az.",st:["Tartı kullan; gözle ölçmek 1 : 20'ye kayar.","Oranı 1 : 17'den 1 : 15'e çek.","Kâğıt filtre yerine metal ya da daha ince filtre dene.","Oran artınca çekimin düştüğünü gör; öğütmeyi hafif incelt."],sim:"v60"},
+  {id:"agir",l:"Ağır, boğucu, çamurlu",h:"Fincan yoğun ve tozlu, bitişi uzun ve yapışkan.",c:"Fazla ince parçacık ve yüksek TDS.",st:["Oranı gevşet (1 : 15 → 1 : 17).","Öğütmeyi biraz kalınlaştır.","Kâğıt filtre kullan; metal süzgeç tozu geçirir.","Değirmen tozu fazlaysa elekle ince parçacıkları ayır."],sim:"french"},
+  {id:"ikisi",l:"Hem ekşi hem acı",h:"Aynı fincanda keskin bir ekşilik ve kuru bir bitiş var.",c:"Eşitsiz çekim: bazı parçacıklar az, bazıları fazla çekilmiş (kanallanma).",st:["Öğütücüyü kontrol et: bıçaklı değirmen düzensiz parçalar üretir; konik/düz çarklı değirmen daha tutarlı.","Kahveyi eşit ıslat: dökme sırasında kuru bölge bırakma.","Bloom yap ve karıştır.","Espressoda tamp'ı düz ve eşit uygula."],sim:null},
+  {id:"tatsiz",l:"Tatsız, karton gibi",h:"Fincan sönük; kâğıt ya da bayat tadı var.",c:"Eski kahve veya yıkanmamış filtre kâğıdı.",st:["Kavurma tarihine bak; ideal aralık 1–4 hafta.","Filtre kâğıdını sıcak suyla yıka.","Kahveyi hava, ışık ve nemden uzak, kapalı kapta sakla.","Öğütmeyi demlemeden hemen önce yap."],sim:null}
+];
+let sym="eksi";
+function buildTrouble(){
+  $("#syms").innerHTML=SYMS.map(s=>`<button class="sym" type="button" data-sym="${s.id}" aria-pressed="${s.id===sym}"><b>${s.l}</b><span>${s.h}</span></button>`).join("");
+  $$("[data-sym]").forEach(b=>b.addEventListener("click",()=>{sym=b.dataset.sym;$$("[data-sym]").forEach(x=>x.setAttribute("aria-pressed",x===b));showDiag();}));
+  showDiag();
+}
+function showDiag(){
+  const s=SYMS.find(x=>x.id===sym);
+  $("#diag").innerHTML=`<h3>${s.l}</h3><p>${s.h}</p><h4>olası neden</h4><p>${s.c}</p><h4>sırayla dene</h4><ol>${s.st.map(x=>`<li>${x}</li>`).join("")}</ol>
+  <div class="rule"><b>Kural:</b> Tek seferde tek değişken değiştir, sonucu not et, sonra devam et. İki ayarı birden oynatırsan neyin işe yaradığını bilemezsin.</div>
+  ${s.sim?`<div class="rel"><button type="button" class="sim" data-sim="${s.sim}">Simülatörde göster</button></div>`:""}
+  <div class="rel"><button type="button" data-open="concept:ekstraksiyon">Ekstraksiyon nedir?</button></div>`;
+}
+
+
+/* ---------- ölçü çevirici ---------- */
+const CS={ml:250,r:16};
+const half=x=>String(Math.round(x*2)/2).replace(".",",");
+function updateConv(){
+  const g=CS.ml/CS.r,cup=CS.ml/250,yml=Math.round((CS.ml-2*g)/5)*5;
+  $("#oMl").textContent=`${CS.ml} ml`;
+  $("#convOut").innerHTML=
+   `<div class="t2"><span>Kahve</span><b>${Math.round(g)} g</b><small>≈ ${half(g/5)} düz yemek kaşığı</small></div>
+    <div class="t2"><span>Su</span><b>${CS.ml} ml</b><small>≈ ${half(cup)} su bardağı (250 ml)</small></div>
+    <div class="t2"><span>Fincana girecek</span><b>≈ ${yml} ml</b><small>kahve, kendi ağırlığının yaklaşık 2 katı suyu tutar</small></div>
+    <div class="t2"><span>Su sıcaklığı</span><b>≈ 93 °C</b><small>kaynat, ocaktan al, 1 dakika bekle</small></div>`;
+}
+function bindConv(){
+  $("#cMl").addEventListener("input",e=>{CS.ml=+e.target.value;updateConv();});
+  $$("#convStr .chip").forEach(c=>c.addEventListener("click",()=>{CS.r=+c.dataset.cs;$$("#convStr .chip").forEach(x=>x.setAttribute("aria-pressed",x===c));updateConv();}));
+  updateConv();
+}
+
+/* ---------- yol göstergesi ---------- */
+function bindSpy(){
+  const links=$$("nav a"),nav=$("nav");
+  const io=new IntersectionObserver(es=>es.forEach(e=>{
+    if(!e.isIntersecting)return;
+    links.forEach(a=>{const on=a.getAttribute("href")==="#"+e.target.id;a.classList.toggle("active",on);if(on)nav.scrollLeft=a.offsetLeft-nav.clientWidth/2+a.clientWidth/2;});
+  }),{rootMargin:"-45% 0px -50% 0px"});
+  $$("main section[id]").forEach(s=>io.observe(s));
+  const prog=$("#progress"),h=document.documentElement;
+  const on=()=>{prog.style.transform=`scaleX(${clamp(h.scrollTop/((h.scrollHeight-h.clientHeight)||1),0,1)})`;};
+  addEventListener("scroll",on,{passive:true});on();
+}
+
+
+/* ---------- gerekenler ---------- */
+const NEED={
+  espresso:"Espresso makinesi, espresso inceliğinde öğütebilen çarklı değirmen, mutfak tartısı, tamper",
+  moka:"Moka pot, ocak, ince öğütülmüş kahve, sıcak su",
+  turk:"Cezve, çok ince (un gibi) öğütülmüş kahve, ocak, fincan",
+  french:"French press, kaba öğütülmüş kahve, kaynamış su, kronometre (telefon yeter)",
+  v60:"V60 huni, kâğıt filtre, mutfak tartısı, demlik veya cezve, kronometre",
+  chemex:"Chemex, Chemex filtresi, mutfak tartısı, demlik, kronometre",
+  aeropress:"AeroPress, kâğıt filtre, kaynamış su, karıştırma kaşığı, kronometre",
+  cold:"Kapaklı kavanoz veya sürahi, kalın öğütülmüş kahve, kâğıt filtre, buzdolabı"
+};
+METHODS.forEach(m=>m.need=NEED[m.id]);
+
+/* ---------- adım adım demleme ---------- */
+const fmtG=x=>String(Math.round(x*2)/2).replace(".",",");
+const mmss=ms=>{const t=Math.ceil(ms/1000);return `${Math.floor(t/60)}:${String(t%60).padStart(2,"0")}`;};
+const GUIDES={
+  v60:{ctl:{label:"Ne kadar demleyeceksin?",unit:"ml",min:150,max:500,step:50,def:250},
+    calc:w=>({coffee:Math.round(w/16.5),water:w,temp:"≈ 93 °C: kaynat, 1 dakika bekle"}),
+    steps:r=>{const c=r.coffee,w=r.water;return[
+      {t:"Filtreyi yıka",d:"Filtreyi huniye yerleştir, sıcak suyla iyice ıslat ve alttaki suyu boşalt. Kâğıt tadı gider, huni ısınır."},
+      {t:"Kahveyi ekle",d:`${fmtG(c)} g kahveyi (sofra tuzu gibi öğütülmüş) filtreye koy, yüzeyi hafifçe sars. Tartıyı sıfırla.`},
+      {t:"Bloom: ıslat ve bekle",d:"Tüm kahve ıslansın. Kahve kabarır, çünkü içindeki gaz çıkıyor; bu eşit çekim için önemli.",sec:40,target:c*2},
+      {t:"İlk döküm",d:"Merkezden dışa doğru spiral çizerek yavaşça dök.",sec:40,target:Math.round(w*0.6)},
+      {t:"İkinci döküm",d:"Aynı hareketle tamamla. Kenarlara değil, kahvenin üzerine dök.",sec:35,target:w},
+      {t:"Süzülmesini bekle",d:"Suyun tamamen akmasını bekle. Toplam süre 2:30–3:00 civarı olmalı; çok hızlı aktıysa bir sonraki sefer biraz incelt.",sec:60},
+      {t:"Servis",d:"Huniyi çıkar, demliği çalkala ve fincana al. Ekşiyse incelt, acıysa kalınlaştır; her seferinde yalnızca bir ayar değiştir."}];}},
+  french:{ctl:{label:"Presin hacmi",unit:"ml",min:200,max:1000,step:50,def:350},
+    calc:w=>({coffee:Math.round(w/15),water:w,temp:"≈ 94 °C: kaynat, 1 dakika bekle"}),
+    steps:r=>[
+      {t:"Presi ısıt",d:"Presi sıcak suyla çalkala ve suyu boşalt. Soğuk cam sıcaklığı düşürür."},
+      {t:"Kahveyi koy",d:`${fmtG(r.coffee)} g kahveyi (iri deniz tuzu gibi öğütülmüş) presin içine koy.`},
+      {t:"Suyu ekle",d:`${r.water} ml sıcak suyu dök, tüm kahveyi ıslat ve bir kez karıştır. Kapağı koy ama pistonu bastırma.`,target:r.water},
+      {t:"Bekle",d:"Dokunma. Kahve suda çekiliyor.",sec:240},
+      {t:"Kabuğu kır",d:"Kapağı aç, kaşıkla üstteki kabuğu kır; köpüğü ve yüzen tozu al. Kapağı tekrar koy."},
+      {t:"Pistonu indir",d:"Yavaşça ve düzgün bastır. Çok direnç hissedersen zorlama, öğütmeyi bir sonraki sefer kalınlaştır."},
+      {t:"Hemen servis",d:"Tüm kahveyi fincanlara boşalt. Presin içinde bırakırsan çekim sürer ve acılaşır."}]},
+  aeropress:{ctl:{label:"Ne kadar demleyeceksin?",unit:"ml",min:150,max:300,step:25,def:225},
+    calc:w=>({coffee:Math.round(w/15),water:w,temp:"≈ 90 °C: kaynat, 2 dakika bekle"}),
+    steps:r=>[
+      {t:"Filtreyi yıka",d:"Filtreyi kapağa yerleştir, sıcak suyla ıslat. AeroPress'i dayanıklı bir fincanın üstüne oturt."},
+      {t:"Kahveyi koy",d:`${fmtG(r.coffee)} g kahveyi (ince sofra tuzu gibi öğütülmüş) koy. Düz yöntemde su damlar; bu yüzden bir sonraki adımı hızlı yap.`},
+      {t:"Suyu dök",d:"Tüm suyu bir seferde, hızlıca dök. Kahve tamamen ıslansın.",target:r.water},
+      {t:"Karıştır",d:"Kaşıkla hafifçe karıştır.",sec:10},
+      {t:"Bekle",d:"Pistonu üstüne yerleştir ve bekle.",sec:70},
+      {t:"Yavaşça bas",d:"Sabit ve yumuşak bas. Tıslama sesi gelince dur; son damlaları fincana alma.",sec:30},
+      {t:"Servis",d:"Çok yoğun geldiyse sıcak suyla seyrelt. Bir sonraki sefer için süreyi ya da öğütmeyi tek değişken olarak oyna."}]},
+  chemex:{ctl:{label:"Ne kadar demleyeceksin?",unit:"ml",min:300,max:1000,step:100,def:500},
+    calc:w=>({coffee:Math.round(w/15.5),water:w,temp:"≈ 94 °C: kaynat, 1 dakika bekle"}),
+    steps:r=>{const c=r.coffee,w=r.water;return[
+      {t:"Filtreyi yıka",d:"Üç katlı tarafı su akıtma ağzına doğru yerleştir. Bol sıcak suyla yıka ve alttaki suyu boşalt."},
+      {t:"Kahveyi ekle",d:`${fmtG(c)} g kahveyi (iri sofra tuzu gibi öğütülmüş) koy ve yüzeyi düzle. Tartıyı sıfırla.`},
+      {t:"Bloom: ıslat ve bekle",d:"Tüm kahve ıslansın ve kabarsın.",sec:45,target:c*2},
+      {t:"İlk döküm",d:"Spiral çizerek yarıya kadar dök.",sec:45,target:Math.round(w*0.5)},
+      {t:"İkinci döküm",d:"Aynı şekilde tamamla.",sec:60,target:w},
+      {t:"Süzülmesini bekle",d:"Kalın filtre yavaş akar. Toplam süre 4–5 dakika olmalı.",sec:90},
+      {t:"Servis",d:"Filtreyi çıkar ve kahveyi çalkalayıp servis et. Çok temiz ve hafif bir fincan beklenir."}];}},
+  moka:{ctl:{label:"Potun boyutu",unit:"fincanlık",min:3,max:6,step:3,def:3},
+    calc:n=>({coffee:n*5,water:n*45,temp:"sıcak su (kaynamış, 1 dakika beklemiş)"}),
+    steps:r=>[
+      {t:"Suyu doldur",d:`Alt hazneye ${r.water} ml sıcak su koy; güvenlik valfinin altında kalsın. Sıcak su, kahvenin yanmasını önler.`},
+      {t:"Kahveyi doldur",d:`Filtreye ${fmtG(r.coffee)} g ince öğütülmüş kahveyi sıkıştırmadan doldur ve üstünü düzle.`},
+      {t:"Birleştir",d:"Üst haznesini sıkıca vidala. Alt hazne sıcak, bir bez ya da eldiven kullan."},
+      {t:"Isıt",d:"Orta-kısık ateşe koy, kapağı açık bırak. Kahve akmaya başlayınca ateşi kıs. Süre yaklaşık bir rehberdir.",sec:180},
+      {t:"Durdur",d:"Ses kesilip hırıltı başlayınca hemen ocaktan al. Potun altını soğuk ıslak bezle soğut; acılaşmayı önler."},
+      {t:"Servis",d:"Karıştır ve servis et. Süt istersen: 1 kısım kahve, 2 kısım sıcak süt."}]},
+  turk:{ctl:{label:"Fincan sayısı",unit:"fincan",min:1,max:4,step:1,def:2},
+    calc:n=>({coffee:n*6.5,water:n*65,spoon:`≈ ${n} tepeleme tatlı kaşığı`,temp:"soğuk su ile başla"}),
+    steps:r=>[
+      {t:"Cezveye koy",d:`Cezveye ${r.water} ml soğuk su ve ${fmtG(r.coffee)} g kahve koy. Şeker istiyorsan şimdi ekle.`},
+      {t:"Karıştır",d:"Soğukken iyice karıştır. Isındıktan sonra karıştırma; köpük bozulur."},
+      {t:"Kısık ateşte ısıt",d:"Kısık ateşte bekle ve cezveden ayrılma. Kenarlar ısındıkça köpük yükselmeye başlar.",sec:150},
+      {t:"Köpüğü paylaştır",d:"Köpük yükselirken ocaktan al ve her fincana bir kaşık köpük bırak."},
+      {t:"Bir kez daha ısıt",d:"Tekrar ateşe koy. Köpük yükselince kaynamadan al.",sec:30},
+      {t:"Telve çöksün",d:"Fincanlara yavaşça boşalt ve telvenin çökmesini bekle.",sec:120},
+      {t:"Servis",d:"Yanında su ile servis et. Telveyi içme."}]},
+  espresso:{ctl:{label:"Shot sayısı",unit:"shot",min:1,max:2,step:1,def:2},
+    calc:n=>({coffee:9*n,water:18*n,wl:"Çıkış (fincana)",wu:"g",spoon:"tartı gerekir",temp:"makine 90–96 °C"}),
+    steps:r=>[
+      {t:"Öğüt ve doz",d:`${fmtG(r.coffee)} g kahveyi çok ince öğüt ve portafiltreye al.`},
+      {t:"Düzle ve sık",d:"Kahveyi eşit dağıt, düz ve dengeli sıkıştır (tamp). Kenarları temizle."},
+      {t:"Çek",d:"Fincanı tartıya koy ve çekimi başlat. Hedef süre 25–30 saniye.",sec:28,target:r.water},
+      {t:"Kontrol et",d:"20 saniyeden kısa akıyorsa bir sonraki sefer incelt, 35 saniyeden uzunsa kalınlaştır."},
+      {t:"Servis",d:"Hemen servis et ya da süt ekle; sütlü içecekler için aşağıdaki sütlü içecekler bölümüne bak."}]},
+  cold:{ctl:{label:"Su miktarı",unit:"ml",min:400,max:1600,step:200,def:800},
+    calc:w=>({coffee:Math.round(w/8),water:w,temp:"soğuk su"}),
+    steps:r=>[
+      {t:"Karıştır",d:`${fmtG(r.coffee)} g çok kalın öğütülmüş kahveyi kavanoza koy, ${r.water} ml soğuk suyu ekle ve tüm kahve ıslanana kadar karıştır.`},
+      {t:"Beklet",d:"Kapağı kapat ve buzdolabında 12–18 saat beklet. Telefona yarın aynı saatte bir hatırlatıcı kur."},
+      {t:"Süz",d:"Kâğıt filtreden ya da ince süzgeçten süz. Telveyi sıkma, acılık verir."},
+      {t:"Seyrelt ve servis",d:"Konsantredir: 1 kısım kahve, 1 kısım su ya da süt ve buzla servis et. Buzdolabında yaklaşık bir hafta durur."}]}
+};
+const brew=$("#brew");
+let B=null,T={iv:0,left:0,running:false,done:false,end:0},wakeLock=null;
+function beep(){
+  try{const A=window.AudioContext||window.webkitAudioContext;const c=new A(),o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.frequency.value=880;g.gain.setValueAtTime(.2,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.7);o.start();o.stop(c.currentTime+.7);}catch(e){}
+  try{navigator.vibrate&&navigator.vibrate([200,100,200]);}catch(e){}
+}
+function stopTimer(){clearInterval(T.iv);T.running=false;T.done=false;}
+function paintTimer(){
+  const t=$("#bT");if(!t)return;
+  t.textContent=mmss(T.left);t.classList.toggle("done",T.done);
+  const b=$("#bTog");if(b)b.textContent=T.done?"Süre doldu ✓":T.running?"Duraklat":(T.left<B.cur.sec*1000?"Devam":"Başlat");
+}
+function toggleTimer(){
+  if(T.done)return;
+  if(T.running){clearInterval(T.iv);T.running=false;paintTimer();return;}
+  T.end=performance.now()+T.left;T.running=true;
+  T.iv=setInterval(()=>{T.left=Math.max(0,T.end-performance.now());if(T.left<=0){clearInterval(T.iv);T.running=false;T.done=true;beep();}paintTimer();},200);
+  paintTimer();
+}
+function resetTimer(){stopTimer();T.left=B.cur.sec*1000;paintTimer();}
+function paintPrep(){
+  const g=B.g,r=g.calc(B.x);B.r=r;B.steps=g.steps(r);
+  $("#bxo").textContent=`${B.x} ${g.ctl.unit}`;
+  $("#prepOut").innerHTML=
+   `<div class="t2"><span>Kahve</span><b>${fmtG(r.coffee)} g</b><small>${r.spoon||"≈ "+half(r.coffee/5)+" düz yemek kaşığı"}</small></div>
+    <div class="t2"><span>${r.wl||"Su"}</span><b>${r.water} ${r.wu||"ml"}</b><small>${r.wu==="g"?"fincana akacak miktar":"≈ "+half(r.water/250)+" su bardağı"}</small></div>
+    <div class="t2"><span>Öğütme</span><b style="font-size:1.05rem">${B.m.gd}</b><small>${B.m.g[0]}–${B.m.g[1]} mikron</small></div>
+    <div class="t2"><span>Su sıcaklığı</span><b style="font-size:1.05rem">${r.temp}</b><small>&nbsp;</small></div>`;
+}
+function renderBrew(){
+  const {g,m}=B;stopTimer();
+  const n=g.steps(g.calc(B.x)).length,main=$("#bMain"),nx=$("#bNext"),bk=$("#bBack"),foot=$(".b-foot");
+  $("#bName").textContent=m.n;
+  $("#bProg").innerHTML=[...Array(n)].map((_,k)=>`<i class="${k<B.i?"on":k===B.i?"cur":""}"></i>`).join("");
+  foot.style.display="flex";
+  if(B.i<0){
+    const c=g.ctl;
+    main.innerHTML=`<span class="b-k">hazırlık</span><h2>${m.n}</h2>
+      <div class="ctl"><label for="bx">${c.label}</label><output id="bxo" for="bx"></output><input id="bx" type="range" min="${c.min}" max="${c.max}" step="${c.step}" value="${B.x}"></div>
+      <div class="conv-out" id="prepOut"></div>
+      <h4 class="b-h">Gerekenler</h4><p>${m.need}</p>
+      <p class="note">${n} adım. Tartın yoksa 1 ml su yaklaşık 1 g'dır; kaşık ölçüleri yaklaşıktır.</p>`;
+    $("#bx").addEventListener("input",e=>{B.x=+e.target.value;paintPrep();});
+    paintPrep();bk.style.visibility="hidden";nx.textContent="Başla →";
+  }else if(B.i>=n){
+    main.innerHTML=`<span class="b-k">bitti</span><h2>Afiyet olsun.</h2><p class="b-d">İlk yudumda ne hissettin? Seçersen sorun gidericide neyi değiştireceğini göstereyim.</p>
+      <div class="opts"><button class="opt" type="button" data-fix="eksi"><b>Ekşi, keskin</b><span>az çekilmiş olabilir</span></button><button class="opt" type="button" data-fix="aci"><b>Acı, kuru</b><span>aşırı çekilmiş olabilir</span></button><button class="opt" type="button" data-fix="sulu"><b>Sulu, zayıf</b><span>oran gevşek olabilir</span></button><button class="opt" type="button" data-ok="1"><b>Güzel, dengeli</b><span>ayarları not al, bir sonrakinde aynısını yap</span></button></div>`;
+    foot.style.display="none";
+  }else{
+    const st=B.steps[B.i];B.cur=st;
+    main.innerHTML=`<span class="b-k">adım ${B.i+1} / ${n}</span><h2>${st.t}</h2><p class="b-d">${st.d}</p>
+      ${st.target!=null?`<div class="b-target"><span>Tartıda hedef</span><b>${st.target} g</b><small>tartın yoksa ≈ ${st.target} ml</small></div>`:""}
+      ${st.sec?`<div class="b-timer" id="bT" role="timer">${mmss(st.sec*1000)}</div><div class="b-tb"><button class="btn primary" id="bTog" type="button">Başlat</button><button class="btn" id="bRst" type="button">Sıfırla</button></div>`:""}`;
+    if(st.sec){T.left=st.sec*1000;$("#bTog").addEventListener("click",toggleTimer);$("#bRst").addEventListener("click",resetTimer);}
+    bk.style.visibility="visible";nx.textContent=B.i===n-1?"Bitti ✓":"Sonraki adım →";
+  }
+  main.scrollTop=0;
+}
+function openBrew(id,from){
+  const g=GUIDES[id];if(!g)return;
+  B={id,g,m:METHOD_BY[id],x:g.ctl.def,i:-1,opener:from||document.activeElement};
+  B.steps=g.steps(g.calc(B.x));
+  brew.classList.add("open");brew.setAttribute("aria-hidden","false");document.body.classList.add("lock");
+  ["main","header.top","footer"].forEach(q=>{const e=$(q);if(e)e.inert=true;});
+  renderBrew();
+  try{navigator.wakeLock&&navigator.wakeLock.request("screen").then(l=>{wakeLock=l;}).catch(()=>{});}catch(e){}
+  setTimeout(()=>$("#bClose").focus({preventScroll:true}),50);
+}
+function closeBrew(){
+  stopTimer();brew.classList.remove("open");brew.setAttribute("aria-hidden","true");document.body.classList.remove("lock");
+  ["main","header.top","footer"].forEach(q=>{const e=$(q);if(e)e.inert=false;});
+  try{wakeLock&&wakeLock.release();}catch(e){}wakeLock=null;
+  const o=B&&B.opener;B=null;if(o&&o.focus&&document.contains(o))o.focus({preventScroll:true});
+}
+$("#bClose").addEventListener("click",closeBrew);
+$("#bNext").addEventListener("click",()=>{B.i++;renderBrew();});
+$("#bBack").addEventListener("click",()=>{if(B.i>=0){B.i--;renderBrew();}});
+$("#bMain").addEventListener("click",e=>{
+  if(e.target.closest("[data-ok]")){closeBrew();return;}
+  const f=e.target.closest("[data-fix]");
+  if(f){closeBrew();sym=f.dataset.fix;buildTrouble();$("#sorun").scrollIntoView();}
+});
+document.addEventListener("keydown",e=>{
+  if(!brew.classList.contains("open"))return;
+  if(e.key==="Escape"){closeBrew();return;}
+  if(e.key==="Tab"){
+    const f=$$("button,input,[href]",brew).filter(x=>x.offsetParent!==null&&!x.disabled);
+    if(!f.length)return;const a=f[0],z=f[f.length-1];
+    if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus();}
+    else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus();}
+  }
+});
+
+/* ---------- 03 sütlü içecekler ---------- */
+const CL={es:"#5B3421",su:"#EBDDC6",ko:"#F8F2E7",ch:"#3A2217",ic:"#D8E8EE"};
+const DRINKS=[
+  {id:"macchiato",n:"Macchiato",kahve:5,sut:1,parts:[["Espresso",30,CL.es],["Süt köpüğü",20,CL.ko]],how:"Tek shot espressonun üstüne bir iki kaşık süt köpüğü. Kahve baskın kalır; süt yalnızca kenarlarını yumuşatır."},
+  {id:"cortado",n:"Cortado",kahve:4,sut:2,parts:[["Espresso",60,CL.es],["Sıcak süt",60,CL.su]],how:"Espresso ile sıcak sütün 1 : 1 karışımı, neredeyse hiç köpük yok. Kahve öndedir ama asidite yumuşar."},
+  {id:"flat",n:"Flat white",kahve:4,sut:3,parts:[["Espresso",60,CL.es],["Sıcak süt",100,CL.su],["İnce köpük",10,CL.ko]],how:"Çift espresso ve ipeksi, ince köpüklü süt. Latteden daha belirgin kahve tadı verir."},
+  {id:"cappuccino",n:"Cappuccino",kahve:3,sut:3,parts:[["Espresso",60,CL.es],["Sıcak süt",60,CL.su],["Kalın köpük",60,CL.ko]],how:"Üç eşit parça: espresso, sıcak süt ve kalın süt köpüğü. Hafif ve havadar; köpük içeceği sıcak tutar."},
+  {id:"latte",n:"Latte",kahve:2,sut:5,parts:[["Espresso",60,CL.es],["Sıcak süt",180,CL.su],["İnce köpük",20,CL.ko]],how:"Bir kısım espresso, üç dört kısım süt ve üstte ince köpük. Tatlı ve yumuşak; kahve geri planda."},
+  {id:"mocha",n:"Mocha",kahve:2,sut:5,parts:[["Çikolata sosu",20,CL.ch],["Espresso",60,CL.es],["Sıcak süt",140,CL.su],["İnce köpük",20,CL.ko]],how:"Latte artı çikolata. Önce çikolatayı sıcak espressoyla karıştır, sonra sütü ekle."},
+  {id:"mokalatte",n:"Moka latte",kahve:3,sut:4,parts:[["Moka kahvesi",80,CL.es],["Sıcak süt",160,CL.su],["İnce köpük",20,CL.ko]],how:"Moka pot kahvesine sıcak süt ekle. Espresso makinesi olmadan en yakın sonuç; evde en kolay süt içeceği."},
+  {id:"iced",n:"Buzlu latte",kahve:2,sut:4,parts:[["Buz",50,CL.ic,true],["Soğuk süt",150,CL.su],["Espresso",60,CL.es]],how:"Buzun üstüne soğuk süt, en üste espresso. Buz eridikçe seyrelir; kahveyi biraz yoğun al."}
+];
+const DR={id:"latte",cup:260};
+const baseOf=d=>d.parts.reduce((s,p)=>s+p[1],0);
+function renderDrink(){
+  const d=DRINKS.find(x=>x.id===DR.id),base=baseOf(d),f=DR.cup/base,H=148,bot=184;
+  $$("#drinkPills .chip").forEach(c=>c.setAttribute("aria-pressed",c.dataset.d===d.id));
+  $("#sCup").value=DR.cup;$("#oCup").textContent=`${DR.cup} ml`;
+  const glass="M30 24H130L122 172Q121 184 108 184H52Q39 184 38 172Z";
+  let y=bot,svg=`<defs><clipPath id="gc"><path d="${glass}"/></clipPath></defs><g clip-path="url(#gc)"><rect x="20" y="24" width="120" height="160" fill="var(--surface)"/>`;
+  d.parts.forEach(p=>{
+    const h=p[1]/base*H;y-=h;
+    svg+=`<rect x="20" y="${y.toFixed(1)}" width="120" height="${h.toFixed(1)}" fill="${p[2]}" ${p[3]?'opacity=".7"':""} stroke="#000" stroke-opacity=".18"/>`;
+    if(p[2]===CL.ko&&h>9)for(let k=0;k<5;k++)svg+=`<circle cx="${40+k*20}" cy="${(y+h/2+(k%2?2:-2)).toFixed(1)}" r="${(2+k%2).toFixed(1)}" fill="none" stroke="#C9B79B"/>`;
+    if(p[3])[[44,.15],[78,.45],[104,.2]].forEach(([x,o])=>{svg+=`<rect x="${x}" y="${(y+h*o).toFixed(1)}" width="22" height="22" rx="4" fill="#fff" fill-opacity=".5" stroke="#8FB3C0" stroke-width="1.5" transform="rotate(${x%3*7-8} ${x+11} ${(y+h*o+11).toFixed(1)})"/>`;});
+  });
+  svg+=`</g><path class="cup-o" d="${glass}"/>`;
+  $("#cupSvg").innerHTML=svg;
+  $("#cupInfo").innerHTML=`<h3>${d.n}</h3><p>${d.how}</p>
+    <div class="meter"><span>Kahve belirginliği</span>${dots(d.kahve)}</div><div class="meter"><span>Süt yumuşaklığı</span>${dots(d.sut)}</div>
+    <ul class="parts">${[...d.parts].reverse().map(p=>`<li><i style="background:${p[2]}"></i><span>${p[0]}</span><b>${p[3]?"yaklaşık 4–5 küp":"≈ "+Math.max(5,Math.round(p[1]*f/5)*5)+" ml"}</b></li>`).join("")}</ul>`;
+}
+function selectDrink(id){const d=DRINKS.find(x=>x.id===id);if(!d)return;DR.id=id;DR.cup=baseOf(d);renderDrink();}
+function buildMilk(){
+  $("#drinkPills").innerHTML=DRINKS.map(d=>`<button class="chip" type="button" data-d="${d.id}" aria-pressed="false">${d.n}</button>`).join("");
+  $$("#drinkPills .chip").forEach(c=>c.addEventListener("click",()=>selectDrink(c.dataset.d)));
+  $("#sCup").addEventListener("input",e=>{DR.cup=+e.target.value;renderDrink();});
+  $("#milkCards").innerHTML=`
+   <div class="card pad"><span class="tag">kahve tarafı</span><h3>Kahve neden daha koyu olmalı?</h3>
+     <p>Süt kahveyi seyreltir ve tadını örter. Bu yüzden süt içeceklerinde yoğun bir baz kullanılır: espresso, moka pot ya da yoğun AeroPress.</p>
+     <ul><li>Orta-koyu kavurma ve Brezilya, Guatemala gibi çekirdekler sütte iyi durur.</li><li>Kenya gibi çok parlak çekirdekler sütte kaybolur ya da keskin kalır.</li><li>Filtre kahveyle süt içeceği yapacaksan normalden yaklaşık %30 koyu demle (1 : 12).</li></ul></div>
+   <div class="card pad"><span class="tag">süt tarafı</span><h3>Hangi süt?</h3>
+     <ul><li><b>Tam yağlı süt:</b> en kolay köpürür ve tatlıdır. En güvenli seçim.</li><li><b>Yarım yağlı:</b> daha hacimli ama daha kuru köpük yapar.</li><li><b>Bitkisel:</b> "barista" etiketli yulaf sütü en iyi köpürenlerden. Badem sütü zor köpürür ve asitli kahveyle kesilebilir.</li><li>Süt buzdolabından soğuk gelsin; ılık süt köpürmez.</li></ul></div>
+   <div class="card pad"><span class="tag">evde köpürtme</span><h3>Makine olmadan süt köpürtmek</h3>
+     <ol><li><b>French press:</b> sütü yaklaşık 60 °C'ye ısıt, presin yarısına kadar doldur, pistonu 20–30 kez hızlıca pompala.</li><li><b>Kavanoz:</b> kapaklı kavanozun yarısına süt koy, 30 saniye güçlü salla, sonra kapağı açıp mikrodalgada 30 saniye ısıt.</li><li><b>El çırpıcı:</b> ısıttığın sütte 30 saniye çubuk çırpıcıyla çalış.</li></ol>
+     <p>Sıcaklığı 55–65 °C'de tut. Kabın yanına elini koyduğunda tutamayacağın kadar sıcaksa fazladır; süt haşlanır ve tatlılığı gider.</p></div>`;
+  selectDrink("latte");
+}
+
+/* ---------- Bana öner ---------- */
+const QZ=[
+  {k:"eq",q:"Elinde hangi araç var?",o:[["none","Hiçbiri, sıfırdan başlıyorum"],["french","French press"],["moka","Moka pot"],["filtre","Filtre kahve (V60, Chemex ya da kahve makinesi)"],["aeropress","AeroPress"],["espresso","Espresso makinesi"],["turk","Cezve"]]},
+  {k:"taste",q:"Nasıl bir tat seversin?",o:[["parlak","Parlak ve meyvemsi","çay gibi hafif, limonlu, çiçeksi"],["dengeli","Tatlı ve dengeli","karamel, çikolata, fındık"],["agir","Ağır ve yoğun","koyu, dolgun, hafif dumanlı"]]},
+  {k:"milk",q:"Nasıl içersin?",o:[["sade","Sade"],["sut","Sütle"]]},
+  {k:"effort",q:"Ne kadar uğraşmak istersin?",o:[["kolay","Çok kolay olsun","sabahları acelem var"],["biraz","Biraz uğraşırım"],["cok","Seve seve uğraşırım","tartı, kronometre, deney"]]}
+];
+let qi=0,qa={};
+function pickMethod(a){
+  const {eq,taste,milk,effort}=a;
+  if(eq==="filtre")return effort==="kolay"?"chemex":"v60";
+  if(eq!=="none")return eq;
+  if(milk==="sut")return effort==="cok"?"aeropress":"moka";
+  if(taste==="parlak")return effort==="kolay"?"aeropress":"v60";
+  if(taste==="dengeli")return effort==="kolay"?"french":effort==="biraz"?"aeropress":"v60";
+  return effort==="kolay"?"french":"moka";
+}
+const BEAN_TXT={parlak:["Etiyopya veya Kenya","açık kavurma","Meyvemsi, çiçeksi, parlak bir fincan verir; filtre yöntemlerinde en iyi sonucu alırsın."],dengeli:["Kolombiya veya Guatemala","orta kavurma","Karamel ve çikolata notaları; hemen her yöntemde güvenli bir seçim."],agir:["Brezilya veya Sumatra","orta-koyu kavurma","Dolgun gövde ve düşük asidite; French press, moka ve süt için uygun."]};
+function recommend(a){
+  const id=pickMethod(a),m=METHOD_BY[id],milk=a.milk==="sut";
+  let bean=BEAN_TXT[a.taste];
+  if(milk)bean=a.taste==="parlak"?["Kolombiya","orta kavurma","Parlak çekirdekler süt içinde kaybolur; Kolombiya hem tatlıdır hem sütle uyumludur."]:a.taste==="dengeli"?["Brezilya ve Guatemala","orta kavurma","Fındık, çikolata ve karamel sütle çok iyi gider."]:["Brezilya veya Sumatra","orta-koyu kavurma","Dolgun gövde süte karışınca da kaybolmaz."];
+  const drink=milk?({espresso:a.taste==="parlak"?"flat":a.taste==="dengeli"?"latte":"cappuccino",moka:"mokalatte",aeropress:"latte"})[id]||null:null;
+  return {id,m,bean,drink,milk};
+}
+function resultHTML(){
+  const a=qa,r=recommend(a),m=r.m;
+  const warn=(a.taste==="parlak"&&!r.milk&&["espresso","moka","turk"].includes(r.id))?`<p class="warn">Not: Kenya gibi çok asidik çekirdekler bu yöntemde keskin gelebilir. Etiyopya (doğal işleme) ya da Kolombiya ile başla.</p>`:"";
+  const need=a.eq==="none"?`<h4 class="b-h" style="margin-top:6px">Başlamak için gerekenler</h4><p>${m.need}</p>`:"";
+  let milkTxt="";
+  if(r.milk){
+    if(r.drink){const d=DRINKS.find(x=>x.id===r.drink);milkTxt=`<h4 class="b-h" style="margin-top:6px">Sütlü içecek önerisi</h4><p><b>${d.n}:</b> ${d.how}${r.id==="aeropress"?" AeroPress'i yoğun demle (15 g kahve, yaklaşık 100 ml su).":""}</p>`;}
+    else milkTxt=`<h4 class="b-h" style="margin-top:6px">Sütle içmek için</h4><p>Kahveyi normalden yaklaşık %30 koyu demle (1 : 12) ve 1 kısım kahveye yaklaşık 1 kısım sıcak süt ekle.${r.id==="french"?" French press'in varsa sütü de onunla köpürtebilirsin.":""}</p>`;
+  }
+  return `<div class="res"><p class="q-n">Önerim</p>
+   <div class="res-head">${icon(r.id,84)}<div><span class="tag">${m.type}</span><h3>${m.n}</h3></div></div>
+   <p>${m.taste}</p>
+   <div class="meter"><span>Gövde</span>${dots(m.body)}</div><div class="meter"><span>Berraklık</span>${dots(m.clear)}</div><div class="meter"><span>Kolaylık</span>${dots(m.ease)}</div>
+   <div class="facts"><div><span>Çekirdek</span><b>${r.bean[0]}</b></div><div><span>Kavurma</span><b>${r.bean[1]}</b></div><div><span>Öğütme</span><b>${m.gd}</b></div><div><span>Süre</span><b>${m.time}</b></div></div>
+   <p>${r.bean[2]}</p><h4 class="b-h" style="margin-top:6px">Evde ölçü</h4><p>${m.home}</p>${need}${milkTxt}${warn}
+   <div class="acts"><button class="btn primary" type="button" data-brew="${m.id}">▶ Adım adım demle</button><button class="btn" type="button" data-open="method:${m.id}">Yöntemin ayrıntıları</button>${r.drink?`<button class="btn" type="button" data-drink="${r.drink}">Süt içeceğini gör</button>`:""}<button class="link" type="button" id="qRestart">Testi baştan yap</button></div></div>`;
+}
+function renderQuiz(focus){
+  const box=$("#quiz");
+  if(qi>=QZ.length){box.innerHTML=`<h3 id="qq" tabindex="-1" style="margin-bottom:14px">Sana göre tarif</h3>`+resultHTML();$("#qRestart").addEventListener("click",()=>{qi=0;qa={};renderQuiz(true);});}
+  else{
+    const q=QZ[qi];
+    box.innerHTML=`<p class="q-n mono">Soru ${qi+1} / ${QZ.length}</p><div class="q-bar"><i style="width:${qi/QZ.length*100}%"></i></div><h3 id="qq" tabindex="-1">${q.q}</h3>
+      <div class="opts" role="group" aria-labelledby="qq">${q.o.map(([v,l,d])=>`<button class="opt" type="button" data-v="${v}"><b>${l}</b>${d?`<span>${d}</span>`:""}</button>`).join("")}</div>${qi?`<button class="link" type="button" id="qBack">← önceki soru</button>`:""}`;
+    $$(".opt",box).forEach(b=>b.addEventListener("click",()=>{qa[q.k]=b.dataset.v;qi++;renderQuiz(true);}));
+    const bb=$("#qBack");if(bb)bb.addEventListener("click",()=>{qi--;renderQuiz(true);});
+  }
+  if(focus)$("#qq").focus({preventScroll:true});
+}
+document.addEventListener("click",e=>{
+  const d=e.target.closest("[data-drink]");
+  if(d){selectDrink(d.dataset.drink);$("#sut").scrollIntoView();}
+});
+
+
+/* ---------- sözlük verisi ---------- */
+const GLOSS=[
+ {id:"aeropress",t:"AeroPress",d:"Pistonla basınç uygulayan, küçük ve taşınabilir demleme aracı. Hem temiz hem dolgun bir fincan verir.",link:"method:aeropress"},
+ {id:"arabica",t:"Arabica",d:"En yaygın kahve türü; dünya üretiminin yaklaşık %60'ı. Tatlı, aromatik ve geniş asidite yelpazesine sahip.",link:"tab:tur",ll:"Türleri karşılaştır"},
+ {id:"asidite",t:"Asidite",d:"Fincandaki parlak, canlı his. Ekşilikle aynı şey değil; ekşilik az çekilmiş kahvenin keskin tadı.",link:"concept:asidite"},
+ {id:"acilik",t:"Acılık",d:"Geç çözünen bileşiklerden gelen, bitişte hissedilen tat. Az miktarı derinlik verir, fazlası kuruluk.",link:"concept:acilik"},
+ {id:"aroma",t:"Aroma",d:"Tadın büyük kısmını oluşturan, burunda algılanan uçucu bileşikler.",link:"concept:aroma"},
+ {id:"barista",t:"Barista",d:"Kahve hazırlamayı meslek olarak yapan kişi; özellikle espresso ve süt içeceklerinde uzmandır."},
+ {id:"blade",t:"Bıçaklı değirmen",en:"blade grinder",d:"Pervane gibi bıçakla kıran değirmen. Parçacık boyutu düzensizdir; aynı fincanda hem ekşi hem acı verebilir.",link:"sym:ikisi"},
+ {id:"bloom",see:1,t:"Bloom (çiçeklendirme)",en:"bloom",d:"Demlemenin başında kahveyi az suyla ıslatıp 30–45 saniye bekletmek. Kahve kabarır, içindeki gaz çıkar ve çekim eşitlenir.",link:"method:v60",ll:"V60'ta nasıl yapılır"},
+ {id:"cappuccino",t:"Cappuccino",d:"Eşit parça espresso, sıcak süt ve kalın süt köpüğü.",link:"drink:cappuccino"},
+ {id:"burr",t:"Çarklı değirmen",en:"burr grinder",d:"Kahveyi iki çark arasında ezen değirmen. Parçacıklar eşit boyda çıktığı için fincan daha dengeli olur."},
+ {id:"chemex",t:"Chemex",d:"Kalın filtreli, kum saati biçiminde cam demleme kabı. Çok temiz ve hafif bir fincan verir.",link:"method:chemex"},
+ {id:"cezve",see:1,t:"Cezve",d:"Türk kahvesi için kullanılan küçük, uzun saplı pot.",link:"method:turk"},
+ {id:"cold",t:"Soğuk demleme",en:"cold brew",d:"Kahveyi soğuk suda saatlerce bekletmek. Düşük asiditeli, yumuşak bir konsantre verir.",link:"method:cold"},
+ {id:"cortado",t:"Cortado",d:"Espresso ile sıcak sütün 1 : 1 karışımı, neredeyse hiç köpük yok.",link:"drink:cortado"},
+ {id:"crema",see:1,t:"Crema",d:"Espressonun üstündeki açık kahverengi köpük. Kahve yağlarından ve çözünmüş gazdan oluşur; Robusta daha çok crema verir.",link:"method:espresso"},
+ {id:"cupping",t:"Tadım (cupping)",en:"cupping",d:"Kahveyi standart oranla, kaşıkla ve sade içerek değerlendirme yöntemi. Evde aynı kahveyi iki yöntemle karşılaştırmak için de işe yarar."},
+ {id:"degas",t:"Gaz çıkışı",en:"degassing",d:"Kavurmadan sonra çekirdeğin karbondioksit salması. Taze kavrulmuş kahve genelde 1–4 hafta içinde en iyi hâline gelir.",link:"tab:paket",ll:"Paketi oku"},
+ {id:"doz",t:"Doz",d:"Kullandığın kahve miktarı, gram olarak. Aynı doz ve aynı su, aynı oran demek.",link:"sec:demleme",ll:"Ölçü çeviriciye git"},
+ {id:"dokme",see:1,t:"Dökme demleme",en:"pour-over",d:"Suyu elle kahvenin üzerine dökerek demleme; V60 ve Chemex bu gruptadır.",link:"method:v60"},
+ {id:"ey",see:1,t:"EY (çekim verimi)",en:"extraction yield",d:"Kuru kahvenin yüzde kaçının suya geçtiği. Hedef aralık %18–22.",link:"concept:ekstraksiyon"},
+ {id:"ekstraksiyon",t:"Ekstraksiyon (çekim)",en:"extraction",d:"Suyun kahveden madde çözmesi. Demlemedeki her ayar bu sürecin hızını ve miktarını değiştirir.",link:"concept:ekstraksiyon"},
+ {id:"espresso",t:"Espresso",d:"İnce öğütülmüş kahvenin içinden yaklaşık 9 bar basınçla su geçirilerek elde edilen yoğun kahve.",link:"method:espresso"},
+ {id:"filtre",t:"Filtre kahve",en:"filter coffee",d:"Suyun kahvenin içinden süzülerek geçtiği yöntemlerin genel adı."},
+ {id:"flat",t:"Flat white",d:"Çift espresso ve ipeksi, ince köpüklü süt.",link:"drink:flat"},
+ {id:"french",t:"French press",d:"Kahveyi suda bekletip pistonla süzen, metal süzgeçli demleme kabı. Dolgun ve yağlı bir fincan verir.",link:"method:french"},
+ {id:"govde",t:"Gövde",en:"body",d:"Fincanın ağızda bıraktığı ağırlık hissi: su gibi mi, süt gibi mi?",link:"concept:govde"},
+ {id:"harman",t:"Harman",en:"blend",d:"Birden fazla menşeinin karışımı. Bir çekirdeğin eksiğini diğeriyle kapatmak için yapılır.",link:"sec:harman",ll:"Harman atölyesine git"},
+ {id:"honey",t:"Bal işleme",en:"honey process",d:"Meyve etinin bir kısmı çekirdekte bırakılarak kurutulan işleme. Tatlı ve yuvarlak bir profil verir.",link:"tab:isleme",ll:"İşlemeleri gör"},
+ {id:"imm",t:"Daldırma demleme",en:"immersion",d:"Kahvenin suyun içinde bekleyerek çekildiği yöntemler: French press, AeroPress, soğuk demleme."},
+ {id:"isleme",t:"İşleme",en:"process",d:"Kahve kirazından çekirdeğin ayrılma ve kurutulma biçimi: yıkanmış, doğal, bal.",link:"tab:isleme",ll:"İşlemeleri gör"},
+ {id:"kanal",t:"Kanallanma",en:"channeling",d:"Suyun kahve yatağında tek yoldan kaçıp bazı bölgeleri fazla, bazılarını az çekmesi. Fincan hem ekşi hem acı olur.",link:"sym:ikisi"},
+ {id:"kavurma-tarihi",t:"Kavurma tarihi",en:"roast date",d:"Kahvenin kavrulduğu gün. Tazeliği son kullanma tarihinden çok daha iyi anlatır; ideal tüketim yaklaşık 1–4 hafta.",link:"bag:tarih",ll:"Pakette nerede yazar"},
+ {id:"kavurma",t:"Kavurma derecesi",en:"roast level",d:"Çekirdeğin ne kadar kavrulduğu: açık, orta, koyu. Koyulaştıkça asidite düşer, gövde ve acılık artar.",link:"tab:kavurma",ll:"Kavurmayı dene"},
+ {id:"konsantre",t:"Konsantre",d:"Normalden yoğun demlenmiş kahve. Süt ya da suyla seyreltilir, ya da süt içeceğine baz olur."},
+ {id:"latte",t:"Latte",d:"Bir kısım espresso, üç dört kısım süt ve üstte ince köpük.",link:"drink:latte"},
+ {id:"macchiato",t:"Macchiato",d:"Tek shot espressonun üstüne bir iki kaşık süt köpüğü.",link:"drink:macchiato"},
+ {id:"mense",t:"Menşei",en:"origin",d:"Kahvenin yetiştiği ülke, bölge ya da çiftlik. Tat ailesini büyük ölçüde belirler.",link:"tab:mense",ll:"Menşeileri gör"},
+ {id:"mikron",t:"Mikron (µm)",en:"micron",d:"Milimetrenin binde biri. Öğütme boyutunu anlatmak için kullanılır; bir saç teli yaklaşık 70 µm.",link:"sec:demleme",ll:"Öğütme cetveline git"},
+ {id:"mikrokopuk",t:"Mikroköpük",en:"microfoam",d:"Çok küçük kabarcıklı, ipeksi süt köpüğü. Flat white ve latte'nin dokusunu verir.",link:"sec:sut",ll:"Sütlü içeceklere git"},
+ {id:"mocha",t:"Mocha",d:"Latte artı çikolata.",link:"drink:mocha"},
+ {id:"moka",t:"Moka pot",d:"Ocakta buhar basıncıyla çalışan, espressoya yakın yoğunlukta kahve yapan pot.",link:"method:moka"},
+ {id:"natural",t:"Doğal işleme",en:"natural process",d:"Kahve kirazı bütün hâlde kurutulur; meyvemsi, tatlı, dolgun bir fincan verir.",link:"tab:isleme",ll:"İşlemeleri gör"},
+ {id:"oran",t:"Oran",en:"brew ratio",d:"Kahve ve su arasındaki ağırlık oranı. 1 : 16, 1 g kahveye 16 g su demek.",link:"concept:oran"},
+ {id:"ogutme",t:"Öğütme boyutu",en:"grind size",d:"Parçacık büyüklüğü. İnceldikçe çekim hızlanır; her yöntemin kendi aralığı vardır.",link:"sec:deney",ll:"Simülatörde dene"},
+ {id:"portafiltre",t:"Portafiltre",en:"portafilter",d:"Espresso makinesinde öğütülmüş kahveyi tutan, saplı metal sepet."},
+ {id:"refraktometre",see:1,t:"Refraktometre",en:"refractometer",d:"Kahvenin TDS değerini ölçen cihaz. Evde şart değil; tartıyla oranı sabit tutmak yeterli.",link:"concept:tds"},
+ {id:"robusta",t:"Robusta",d:"Daha acı, daha kafeinli ve daha çok crema veren kahve türü. Espresso harmanlarında %10–30 kullanılır.",link:"bean:robusta"},
+ {id:"single",t:"Tek menşei",en:"single origin",d:"Tek bir ülke ya da bölgeden gelen kahve. Harmanın tersine o yerin karakterini gösterir.",link:"tab:mense",ll:"Menşeileri gör"},
+ {id:"specialty",t:"Specialty kahve",en:"specialty",d:"Uzman tadımcılar tarafından 100 üzerinden 80 ve üstü puan almış kahve. Puan genelde pakette yazar.",link:"bag:puan",ll:"Pakette nasıl okunur"},
+ {id:"sutkes",t:"Süt kesilmesi",d:"Asidik kahve ile sütün ayrışıp topaklanması. Soğuk süt ya da bitkisel sütlerle daha sık olur.",link:"sec:sut",ll:"Sütlü içeceklere git"},
+ {id:"tamp",t:"Tamp",en:"tamping",d:"Espressoda öğütülmüş kahveyi portafiltrede düzgün ve eşit biçimde sıkıştırma işlemi."},
+ {id:"tatlilik",t:"Tatlılık",d:"Karamelleşme ürünlerinden ve dengeli asiditeden gelen şekersiz tatlı his.",link:"concept:tatlilik"},
+ {id:"tds",t:"TDS (yoğunluk)",en:"total dissolved solids",d:"Fincandaki sıvının yüzde kaçı kahve maddesi. Filtre kahvede yaklaşık %1,15–1,35.",link:"concept:tds"},
+ {id:"telve",t:"Telve",d:"Demlemeden sonra kalan kullanılmış kahve. Türk kahvesinde fincanda çöker ve içilmez."},
+ {id:"valf",t:"Tek yönlü valf",en:"one-way valve",d:"Paketin üstündeki küçük yuvarlak delik. Gazı dışarı bırakır, havayı içeri almaz.",link:"bag:valf",ll:"Pakette nerede"},
+ {id:"v60",t:"V60",d:"Konik, spiral kabartılı dripper. Berrak ve parlak bir fincan verir; döküm tekniğine hassastır.",link:"method:v60"},
+ {id:"yikanmis",t:"Yıkanmış işleme",en:"washed process",d:"Meyve eti fermantasyonla ayrılıp çekirdek yıkanır. Temiz, parlak, belirgin asiditeli bir fincan verir.",link:"tab:isleme",ll:"İşlemeleri gör"},
+ {id:"yukseklik",t:"Yükseklik (rakım)",en:"altitude",d:"Kahvenin yetiştiği deniz seviyesinden yükseklik. Yüksek rakım genelde daha yoğun ve asidik çekirdek demektir.",link:"bag:yuks",ll:"Pakette nasıl okunur"}
+];
+const GLOSS_BY=Object.fromEntries(GLOSS.map(g=>[g.id,g]));
+const LL={concept:"Ayrıntıyı aç",method:"Yöntemi aç",bean:"Çekirdeği aç",drink:"İçeceği göster",tab:"Konuya git",sec:"Bölüme git",sym:"Sorun gidericide gör",bag:"Pakette gör"};
+const linkLabel=g=>g.ll||LL[g.link.split(":")[0]];
+const norm=x=>x.toLocaleLowerCase("tr-TR").replace(/[ıİ]/g,"i").replace(/ş/g,"s").replace(/ğ/g,"g").replace(/ü/g,"u").replace(/ö/g,"o").replace(/ç/g,"c").replace(/â/g,"a").replace(/î/g,"i").replace(/û/g,"u");
+
+/* ---------- paketi oku ---------- */
+const BAG=[
+ {k:"tarih",n:"Kavurma tarihi",v:"kavrulma 12.11.2026",means:"Tazeliğin asıl göstergesi. Kavurmadan sonra çekirdek gaz salar: ilk günlerde kahve gazlı ve keskin, 1–4 hafta arasında en iyi hâlinde, sonrasında yavaş yavaş sönükleşir.",tip:"Açık kavurmalar 1–2 hafta dinlenince daha iyi açılır; koyu kavurmalar genelde birkaç gün sonra hazırdır. Alırken son 4 haftada kavrulmuş olanı seç.",flag:"Yalnızca son tüketim tarihi yazıyorsa tazeliği bilemezsin; mümkünse kavurma tarihli bir paket seç. 2–3 aydan eskiyse aroma büyük ölçüde gitmiştir."},
+ {k:"mense",n:"Menşei",v:"Etiyopya · Guji",means:"Kahvenin yetiştiği ülke, bölge ve bazen çiftlik. Tat ailesinin büyük kısmını belirler: Etiyopya çiçeksi ve meyvemsi, Brezilya fındıklı ve çikolatalıdır.",tip:"Tek bir yer yazıyorsa tek menşei, birden fazla ülke yazıyorsa harman demektir. Ayrıntı arttıkça (bölge, çiftlik) üretici genelde daha şeffaf demektir.",flag:"Yalnızca \"Arabica harmanı\" gibi belirsiz ifadeler tadı tahmin etmeni zorlaştırır."},
+ {k:"tur",n:"Tür",v:"%100 Arabica",means:"Arabica mı, Robusta mı, karışım mı? Arabica daha tatlı ve aromatik; Robusta daha acı, daha kafeinli ve bol cremalıdır.",tip:"Filtre ve parlak tatlar için %100 Arabica; geleneksel espresso harmanlarında %10–30 Robusta normaldir.",flag:"Tür yazmıyorsa karışımda Robusta olabilir. Bu kötü demek değil, sadece bilmek iyi."},
+ {k:"isleme",n:"İşleme",v:"Yıkanmış (washed)",means:"Çekirdeğin meyveden ayrılma ve kurutulma biçimi. Yıkanmış temiz ve parlak, doğal (natural) tatlı ve meyvemsi, bal (honey) arada bir profil verir.",tip:"Parlak ve temiz seviyorsan yıkanmış, tatlı ve dolgun seviyorsan doğal işlemeyi ara.",flag:"Doğal işlemeli kahvelerin meyvemsiliği sert gelebilir; bu işlemenin doğasıdır, kusur değil."},
+ {k:"yuks",n:"Rakım",v:"1.900–2.100 m",means:"Çekirdeğin yetiştiği yükseklik. Yüksekte kahve yavaş olgunlaşır; daha yoğun, daha asidik ve daha karmaşık çekirdek çıkar.",tip:"Rakım yazılıysa üretici ayrıntı veriyor demektir. 1.500 m üstü genelde parlak, daha asidik bir fincan için işarettir.",flag:"Rakım tek başına kalite garantisi değildir; kavurma ve tazelik de önemli."},
+ {k:"derece",n:"Kavurma derecesi",v:"Açık kavurma",means:"Açık, orta, koyu ya da \"filtre\" / \"espresso\" etiketi. Koyulaştıkça asidite düşer, gövde ve acılık artar.",tip:"Filtre yöntemleri için açık-orta; espresso, moka ve sütlü içecekler için orta-koyu seç. \"Omni\" etiketi hem filtre hem espresso için uygun demektir.",flag:"Her marka kendi 1–5 ölçeğini kullanır; sayılar markalar arasında karşılaştırılamaz. Çekirdeğin rengine ve yağlı olup olmadığına bak."},
+ {k:"notlar",n:"Tadım notları",v:"şeftali, bergamot, bal",means:"Kavuranın tadımda hissettiği tatlar. Kahveye eklenmiş aroma değildir; kahvenin doğal yapısının benzetmeyle anlatımıdır.",tip:"Notlar yönü gösterir: meyve ve çiçek yazıyorsa parlak, çikolata ve fındık yazıyorsa dengeli ve dolgun bir fincan beklenir.",flag:"Senin damağın farklı algılayabilir; notları kehanet değil rehber say. \"Aromalı\" yazan kahvelerde dışarıdan aroma verilmiştir, bu ayrı bir kategori."},
+ {k:"net",n:"Ağırlık ve hâl",v:"250 g · çekirdek",means:"Paketin net ağırlığı ve kahvenin hâli: çekirdek mi, öğütülmüş mü?",tip:"Mümkünse çekirdek al ve demlemeden hemen önce öğüt; öğütülmüş kahve havayla teması arttığı için çok daha çabuk bayatlar. 250 g, tek kişi için yaklaşık 2–3 haftada biter.",flag:"Öğütülmüş alıyorsan öğütmenin yöntemine uyduğundan emin ol: filtre, espresso ve cezve için ayrı öğütme gerekir."},
+ {k:"valf",n:"Tek yönlü valf",v:"paketin üstündeki küçük delik",means:"Kavrulmuş kahvenin saldığı gazı dışarı bırakan, havayı içeri almayan küçük plastik parça.",tip:"Valfli ve ışık geçirmeyen ambalaj taze kahve için iyi işarettir. Paketi açtıktan sonra ağzını sıkıca kapat, serin ve karanlık yerde sakla.",flag:"Valfsız şeffaf poşet ve cam kavanoz ışığı ve havayı artırır. Buzdolabı nem ve koku çektiği için önerilmez."},
+ {k:"puan",n:"Puan ve sertifikalar",v:"86 puan",means:"Bazı paketlerde tadım puanı (100 üzerinden) ve sertifikalar yazar. 80 ve üstü puan specialty sayılır.",tip:"Puan, kahvenin bir uzman tarafından değerlendirildiğini gösterir; kimin, ne zaman puanladığı da önemlidir.",flag:"Sertifikalar (organik, adil ticaret gibi) üretim ve etik ile ilgilidir, tat garantisi değildir. Puan ya da sertifika yoksa kahve kötü değildir; sadece bilgi eksiktir."}
+];
+let bagK="tarih";
+function renderBag(p){
+  const rows=BAG.slice(0,8).map((b,i)=>{const y=152+i*32;return `<g class="hot" data-k="${b.k}" tabindex="0" role="button" aria-label="${i+1}. ${b.n}"><rect class="hr" x="56" y="${y}" width="208" height="28" rx="5"/><circle class="bn" cx="72" cy="${y+14}" r="9"/><text class="bnt" x="72" y="${y+17.5}">${i+1}</text><text x="90" y="${y+18}" font-size="11.5" fill="var(--ink)" style="font-family:var(--mono)">${b.v}</text></g>`;}).join("");
+  p.innerHTML=`<div class="bag"><div>
+    <svg id="bagSvg" viewBox="0 0 320 440" role="group" aria-label="Örnek kahve paketi">
+      <path class="bag-o" d="M40 28H280L294 62V412Q294 426 280 426H40Q26 426 26 412V62Z" fill="var(--surface)"/>
+      <path d="M26 62H294M44 42H276" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="2 5" fill="none"/>
+      <g class="hot" data-k="valf" tabindex="0" role="button" aria-label="9. Tek yönlü valf"><rect class="hr" x="214" y="64" width="64" height="40" rx="6"/><circle cx="238" cy="84" r="13" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/><circle cx="238" cy="84" r="4" fill="var(--ink)"/><circle class="bn" cx="266" cy="74" r="9"/><text class="bnt" x="266" y="77.5">9</text></g>
+      <rect x="50" y="108" width="220" height="304" rx="6" fill="var(--bg)" stroke="var(--line)"/>
+      <text x="60" y="134" font-size="15" font-weight="700" fill="var(--ink)" style="font-family:var(--display)">KAHVE MARKASI</text>
+      <g class="hot" data-k="puan" tabindex="0" role="button" aria-label="10. Puan ve sertifikalar"><rect class="hr" x="208" y="108" width="60" height="40" rx="6"/><circle cx="232" cy="128" r="15" fill="none" stroke="var(--crema)" stroke-width="2.5"/><text x="232" y="132.5" font-size="12" text-anchor="middle" fill="var(--crema)" style="font-family:var(--mono)">86</text><circle class="bn" cx="256" cy="116" r="9"/><text class="bnt" x="256" y="119.5">10</text></g>
+      ${rows}
+    </svg><p class="note">Örnek bir paket çizimi; marka ya da gerçek ürün değil. Numaralı satırlara tıkla.</p></div>
+    <div id="bagDetail" aria-live="polite"></div></div>
+   <div class="card pad"><h3>Alışverişte 10 saniyelik kontrol</h3><ul class="chk">
+    <li><label><input type="checkbox"> Kavurma tarihi var ve son 4 hafta içinde mi?</label></li>
+    <li><label><input type="checkbox"> Tam çekirdek mi? (Öğütülmüş kahve çok çabuk bayatlar.)</label></li>
+    <li><label><input type="checkbox"> Valfli, ışık geçirmeyen bir paket mi?</label></li>
+    <li><label><input type="checkbox"> Menşei ve işleme yazıyor mu?</label></li>
+    <li><label><input type="checkbox"> Kavurma derecesi yöntemime uyuyor mu? (Filtre: açık-orta. Espresso, moka, süt: orta-koyu.)</label></li>
+    <li><label><input type="checkbox"> 2–3 haftada bitirebileceğim kadar mı alıyorum? (Genelde 250 g.)</label></li></ul></div>`;
+  $("#bagSvg").addEventListener("click",e=>{const h=e.target.closest("[data-k]");if(h){bagK=h.dataset.k;paintBag();}});
+  $("#bagSvg").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){const h=e.target.closest("[data-k]");if(h){e.preventDefault();bagK=h.dataset.k;paintBag();}}});
+  paintBag();
+}
+function paintBag(){
+  const i=BAG.findIndex(b=>b.k===bagK),b=BAG[i];
+  $$("#bagSvg .hot").forEach(h=>h.classList.toggle("sel",h.dataset.k===bagK));
+  $("#bagDetail").innerHTML=`<div class="bag-r"><span class="tag mono" style="color:var(--crema);font-size:.8rem">satır ${i+1} / ${BAG.length}</span><h3>${b.n}</h3>
+    <p><b>Etikette:</b> <code>${b.v}</code></p><h4>Ne demek?</h4><p>${b.means}</p><h4>Sana ne söylüyor?</h4><p>${b.tip}</p><div class="warnbox"><b>Dikkat:</b> ${b.flag}</div>
+    <div class="bag-nav"><button class="btn" type="button" id="bagPrev">← Önceki</button><button class="btn" type="button" id="bagNext">Sonraki →</button></div></div>`;
+  $("#bagPrev").addEventListener("click",()=>{bagK=BAG[(i+BAG.length-1)%BAG.length].k;paintBag();});
+  $("#bagNext").addEventListener("click",()=>{bagK=BAG[(i+1)%BAG.length].k;paintBag();});
+}
+function selectBeanTab(tab){
+  $$("#beanTabs .tab").forEach(x=>x.setAttribute("aria-selected",x.dataset.tab===tab));renderBeans(tab);
+}
+
+/* ---------- gezinme ---------- */
+const goSec=id=>{const el=document.getElementById(id);if(el)el.scrollIntoView();};
+function follow(l){
+  const [t,...r]=l.split(":"),id=r.join(":");
+  if(["concept","method","bean","term"].includes(t)){openPage(t+":"+id);return;}
+  if(drawer.classList.contains("open"))closeDrawer();
+  if(t==="drink"){selectDrink(id);goSec("sut");}
+  else if(t==="tab"){selectBeanTab(id);goSec("cekirdekler");}
+  else if(t==="sec")goSec(id);
+  else if(t==="sym"){sym=id;buildTrouble();goSec("sorun");}
+  else if(t==="bag"){selectBeanTab("paket");bagK=id;paintBag();goSec("cekirdekler");}
+}
+document.addEventListener("click",e=>{const f=e.target.closest("[data-follow]");if(f)follow(f.dataset.follow);});
+
+/* ---------- sözlük listesi ---------- */
+function buildGloss(){
+  const items=[...GLOSS].sort((a,b)=>a.t.localeCompare(b.t,"tr"));
+  const groups={};items.forEach(g=>{const L=g.t[0].toLocaleUpperCase("tr-TR");(groups[L]=groups[L]||[]).push(g);});
+  const letters=Object.keys(groups).sort((a,b)=>a.localeCompare(b,"tr"));
+  const flat=letters.flatMap(l=>groups[l]);
+  $("#gLetters").innerHTML=letters.map(l=>`<button class="chip" type="button" data-l="${l}">${l}</button>`).join("");
+  $("#gList").innerHTML=letters.map(l=>`<div class="g-grp" data-grp="${l}"><h3>${l}</h3><dl>${groups[l].map(g=>`<div class="g-it"><dt>${g.t}${g.en?`<span class="mono">${g.en}</span>`:""}</dt><dd>${g.d}${g.link?` <button class="link" type="button" data-follow="${g.link}">${linkLabel(g)} →</button>`:""}</dd></div>`).join("")}</dl></div>`).join("");
+  const els=$$("#gList .g-it"),hay=flat.map(g=>norm(g.t+" "+(g.en||"")+" "+g.d)),grps=$$("#gList .g-grp");
+  const upd=()=>{
+    const toks=norm($("#gq").value.trim()).split(/\s+/).filter(Boolean);let n=0;
+    els.forEach((el,i)=>{const ok=toks.every(t=>hay[i].includes(t));el.hidden=!ok;if(ok)n++;});
+    grps.forEach(gr=>{gr.hidden=!$$(".g-it:not([hidden])",gr).length;});
+    $("#gcount").textContent=`${n} terim`;$("#gEmpty").hidden=n>0;
+  };
+  $("#gq").addEventListener("input",upd);
+  $("#gLetters").addEventListener("click",e=>{const b=e.target.closest("[data-l]");if(!b)return;$("#gq").value="";upd();const g=$(`[data-grp="${b.dataset.l}"]`);if(g)g.scrollIntoView();});
+  upd();
+}
+
+/* ---------- arama ---------- */
+const SECS=[["yol","Yol haritası","başlangıç harita nereden başla duraklar"],["oner","Bana tarif öner","test öneri soru quiz tarif"],["cekirdekler","Çekirdekler","arabica robusta kavurma menşei işleme paket etiket"],["demleme","Demleme yöntemleri","yöntem tarif ölçü çevirici gram kaşık öğütme cetveli"],["sut","Sütlü içecekler","süt latte cappuccino köpük içecek"],["kavramlar","Fincanı oku: tat kavramları","asidite gövde tatlılık acılık aroma tat"],["sorun","Sorun giderici","ekşi acı sulu kötü tat çözüm"],["deney","Ekstraksiyon simülatörü","simülatör ey tds çekim süre sıcaklık öğütme oran grafik"],["harman","Harman atölyesi","harman blend karışım çekirdek oran"],["sozluk","A–Z sözlük","sözlük terim a-z"]];
+let SIDX=[],SR=[],sSel=0,sOpener=null;
+const direct=g=>g.link&&!g.see&&["concept","method","bean","drink"].includes(g.link.split(":")[0]);
+const typeOf=g=>direct(g)?({concept:"kavram",method:"yöntem",bean:"çekirdek",drink:"içecek"})[g.link.split(":")[0]]:"terim";
+function buildIndex(){
+  const L=new Set(GLOSS.filter(direct).map(g=>g.link)),LA=new Set(GLOSS.map(g=>g.link).filter(Boolean));
+  const add=(id,type,title,sub,kw,run)=>SIDX.push({id,type,title,sub,kw,run,nt:norm(title),nk:norm(kw||""),ns:norm(sub||"")});
+  GLOSS.forEach(g=>add("g:"+g.id,typeOf(g),g.t,g.d,g.en||"",()=>direct(g)?follow(g.link):openPage("term:"+g.id)));
+  Object.entries(CONCEPTS).forEach(([k,c])=>{if(!L.has("concept:"+k))add("c:"+k,"kavram",c.title,c.lead,c.tag,()=>openPage("concept:"+k));});
+  METHODS.forEach(m=>{if(!L.has("method:"+m.id))add("m:"+m.id,"yöntem",m.n,m.taste,m.type+" "+m.gd,()=>openPage("method:"+m.id));});
+  BEANS.forEach(b=>{if(!L.has("bean:"+b.id))add("b:"+b.id,"çekirdek",b.n,b.notes.join(", "),b.pr+" "+b.alt,()=>openPage("bean:"+b.id));});
+  DRINKS.forEach(d=>{if(!L.has("drink:"+d.id))add("d:"+d.id,"içecek",d.n,d.how,"süt",()=>follow("drink:"+d.id));});
+  SECS.forEach(([id,t,kw])=>add("s:"+id,"bölüm",t,"",kw,()=>follow("sec:"+id)));
+  SYMS.forEach(x=>{if(!LA.has("sym:"+x.id))add("y:"+x.id,"sorun",x.l,x.h,x.c,()=>follow("sym:"+x.id));});
+  BAG.forEach((b,i)=>{if(!LA.has("bag:"+b.k))add("p:"+b.k,"paket",`Paket: ${b.n}`,b.means,b.v,()=>follow("bag:"+b.k));});
+}
+const SUGG=["g:bloom","g:v60","y:eksi","g:latte","g:kavurma-tarihi","g:ogutme"];
+function score(it,toks){
+  let tot=0;
+  for(const t of toks){
+    let s=0;
+    if(it.nt.startsWith(t))s=100;
+    else if(it.nt.split(/[\s(),:·–-]+/).some(w=>w.startsWith(t)))s=80;
+    else if(it.nt.includes(t))s=60;
+    else if(it.nk.includes(t))s=40;
+    else if(it.ns.includes(t))s=20;
+    if(!s)return 0;tot+=s;
+  }
+  return tot;
+}
+function runSearch(){
+  const q=norm($("#sq").value.trim());sSel=0;
+  if(!q)SR=SUGG.map(id=>SIDX.find(x=>x.id===id)).filter(Boolean);
+  else{const toks=q.split(/\s+/);SR=SIDX.map(x=>({x,s:score(x,toks)})).filter(o=>o.s>0).sort((a,b)=>b.s-a.s).slice(0,9).map(o=>o.x);}
+  paintResults(!q);
+}
+const trunc=(t,n)=>t.length>n?t.slice(0,n-1).trimEnd()+"…":t;
+function paintResults(sugg){
+  const ul=$("#sres");
+  if(!SR.length){ul.innerHTML=`<li class="sr-empty">Sonuç yok. Başka bir kelime dene, örneğin "bloom", "ekşi" ya da "latte".</li>`;return;}
+  ul.innerHTML=(sugg?`<li class="sr-empty" style="padding:6px 12px 2px;font:500 .72rem var(--mono)" role="presentation">sık aranan</li>`:"")+SR.map((x,i)=>`<li role="option" id="sr-${i}" class="sr-i" data-i="${i}" aria-selected="${i===sSel}"><span class="sr-t">${x.type}</span><div><b>${x.title}</b>${x.sub?`<span class="sr-s">${trunc(x.sub,110)}</span>`:""}</div></li>`).join("");
+  $("#sq").setAttribute("aria-activedescendant","sr-"+sSel);
+}
+function moveSel(d){
+  if(!SR.length)return;sSel=(sSel+d+SR.length)%SR.length;
+  $$("#sres .sr-i").forEach((li,i)=>li.setAttribute("aria-selected",i===sSel));
+  const li=$("#sr-"+sSel);if(li){li.scrollIntoView({block:"nearest"});$("#sq").setAttribute("aria-activedescendant","sr-"+sSel);}
+}
+const srch=$("#srch");
+function openSearch(){
+  if(srch.classList.contains("open")||drawer.classList.contains("open")||brew.classList.contains("open"))return;
+  sOpener=document.activeElement;
+  srch.classList.add("open");srch.setAttribute("aria-hidden","false");document.body.classList.add("lock");
+  ["main","header.top","footer"].forEach(q=>{const e=$(q);if(e)e.inert=true;});
+  $("#sq").value="";runSearch();setTimeout(()=>$("#sq").focus(),30);
+}
+function closeSearch(skipFocus){
+  srch.classList.remove("open");srch.setAttribute("aria-hidden","true");document.body.classList.remove("lock");
+  ["main","header.top","footer"].forEach(q=>{const e=$(q);if(e)e.inert=false;});
+  if(!skipFocus&&sOpener&&sOpener.focus)sOpener.focus({preventScroll:true});
+}
+function pick(i){const it=SR[i];if(!it)return;closeSearch(true);setTimeout(()=>it.run(),20);}
+function bindSearch(){
+  buildIndex();
+  $("#searchBtn").addEventListener("click",openSearch);
+  $("#sClose").addEventListener("click",()=>closeSearch());
+  $("#sq").addEventListener("input",runSearch);
+  $("#sres").addEventListener("click",e=>{const li=e.target.closest(".sr-i");if(li)pick(+li.dataset.i);});
+  srch.addEventListener("mousedown",e=>{if(e.target===srch)closeSearch();});
+  document.addEventListener("keydown",e=>{
+    if(srch.classList.contains("open")){
+      if(e.key==="Escape"){closeSearch();}
+      else if(e.key==="ArrowDown"){e.preventDefault();moveSel(1);}
+      else if(e.key==="ArrowUp"){e.preventDefault();moveSel(-1);}
+      else if(e.key==="Enter"){e.preventDefault();pick(sSel);}
+      else if(e.key==="Tab"){const f=$$("input,button",srch).filter(x=>x.offsetParent!==null);const a=f[0],z=f[f.length-1];
+        if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus();}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus();}}
+      return;
+    }
+    if(e.key==="/"&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)){e.preventDefault();openSearch();}
+  });
+}
+
+/* ---------- başlat ---------- */
+buildCharts();bindSim();updateSim();
+buildConcepts();bindBeanTabs();buildMethods();bindFilters();buildRuler();buildBlend();updateBlend();buildTrouble();bindConv();bindSpy();buildMilk();renderQuiz(false);buildGloss();bindSearch();
+</script>
+</body>
+</html>
